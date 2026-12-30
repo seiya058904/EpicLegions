@@ -1,0 +1,7 @@
+.godot/
+build/
+evidence/
+交付/
+__pycache__/
+*.tmp
+*.log

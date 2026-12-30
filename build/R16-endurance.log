@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 24.5.1.240502 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7900 XT
+
+QA boot at 922 ms. Window (1440, 810) game (480.0, 270.0) content [X: (3.0, 0.0), Y: (0.0, 3.0), O: (0.0, 0.0)]
+QA first menu 927 ms
+QA controls OK 1039 ms
+QA campaign frames=2521 simulation=42.0s avg_fps=60.0 ms median=16.66 p95=16.77 p99=16.85 max=17.01 >25ms=0 peak_units=18 shots=10 bursts=11 cards=0 bosses=0 rounds=0 regions=0 objects=1975.0 static_bytes=47330186 vram=287409687
+QA checkpoint 30s, restarts=7 vram=287409575
+QA checkpoint 60s, restarts=13 vram=287409575
+QA checkpoint 90s, restarts=19 vram=287409575
+QA checkpoint 120s, restarts=25 vram=287409743
+QA checkpoint 150s, restarts=31 vram=287409575
+QA checkpoint 180s, restarts=36 vram=287409647
+QA checkpoint 210s, restarts=42 vram=287415623
+QA stress frames=13681 simulation=11.53s avg_fps=60.0 ms median=16.66 p95=16.96 p99=17.21 max=20.37 >25ms=0 peak_units=97 shots=26 bursts=160 cards=30 bosses=3 rounds=46 regions=24 objects=2065.0 static_bytes=48685394 vram=287411159
+QA end 271063 ms, items=28 total_frames=16202 late_frames=0 failed=false

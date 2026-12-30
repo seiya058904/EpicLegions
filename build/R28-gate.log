@@ -1,0 +1,124 @@
+effects distinct event paths 97
+sound distinct event paths 93
+> art-units
+PASS: 616 actor slots in bounds, 12 portraits, lossless atlas match
+> art-landscape
+8 fields + 2 keeps x 4 damage states verified.
+> art-coasts
+Voyage: eight coastal strips on a 512 x 684 atlas grid.
+> art-railway
+Railway: eight six-plane landscapes, no gaps at all 25 parallax offsets.
+> art-express
+Eight stations, 32 express frames, twelve gear phases, whale cycle, 32 carriage passengers, tickets and chart verified.
+> art-court
+Court: eight six-plane vistas and 25 camera positions verified.
+> art-skyline
+133 Wind Court background cels checked
+> art-airmap
+Eight islands, eight flight poses, six wing badges, eight swift poses and twelve wind curls.
+> art-keeps
+64 silhouettes, 256 stronghold frames, gate alignment and atlas match.
+> art-fragments
+64 crest rows, six materials, 1120 rotation cells verified.
+> art-chart
+Voyage map, landmarks, sails, waterwheel and thirty pocket stages match.
+> art-auxiliaries
+auxiliaries slots 672 unique 512 per side [40, 40, 40, 40, 40, 40, 28, 28, 38, 38, 37, 37, 33, 33]
+> art-tide
+tide slots 576 unique 462 per side [40, 40, 37, 37, 40, 40, 37, 37, 40, 40, 37, 37]
+> art-amber
+amber slots 576 unique 462 per side [37, 37, 40, 40, 40, 40, 40, 40, 36, 36, 38, 38]
+> art-grove
+grove slots 576 unique 460 per side [36, 36, 38, 38, 36, 36, 40, 40, 40, 40, 40, 40]
+> art-steam
+steam slots 576 unique 560 per side [48, 48, 48, 48, 47, 47, 44, 44, 45, 45, 48, 48]
+> art-sky
+sky slots 576 unique 574 per side [48, 48, 48, 48, 48, 48, 48, 48, 47, 47, 48, 48]
+> art-revel
+revel slots 576 unique 576 per side [48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48]
+> art-guardians
+guardians slots 864 unique 808 per side [37, 37, 39, 39, 48, 48, 44, 44, 48, 48, 47, 47, 48, 48, 48, 48, 45, 45]
+> art-high_magic
+Wind magic - 28 native gestures on each side, keys 3 to 14, 11 insignia
+> art-title
+Four hand-shaped logotype glyphs verified.
+> art-overture
+64 command poses and nine sets of paired foreground art verified.
+> art-heraldry
+8 landmarks, 4 miniature scenes, ornaments and command book match.
+> art-ordnance
+320 directional frames + 7 hoof beats match; heads pinned to the trajectory.
+> art-bookmarks
+9 company badges and 27 parchment bookmarks match
+> art-band
+120 performer slots plus 8 sound menu icons match
+> art-score
+Five aligned scores plus stems verified.
+> art-rail_score
+Three synchronized rail scores and two calls verified.
+> art-wind_score
+regalia frames 1482752 rms [0.242, 0.163, 0.268] mix peak 0.284
+> band
+Ensemble checks=339 errors=0
+> siege
+Siege checks=373 errors=0
+> motion
+Motion checks=1321 errors=0
+> lineup
+Lineup errors=0
+> sight
+Sight checks=115 errors=0
+> legacy
+Legacy checks failures=0
+> clouds
+High road checks=2126 errors=0
+> rail
+Railway checks=1747 errors=0
+> voyage
+Voyage checks=115 errors=0
+> squad
+Squad checks=1243 errors=0
+> training
+Training checks=402 errors=0
+> grove
+Grove checks=116 errors=0
+> amber
+Amber checks=111 errors=0
+> revel
+Revel checks=195 errors=0
+> court
+Court checks=153 errors=0
+> steam
+Steam checks=127 errors=0
+> skyguards
+Sky guard checks=1832 errors=0
+> stars
+Star guard checks=112 errors=0
+> guardians
+Guardians checks=3585 errors=0
+> tide
+Tide checks=78 errors=0
+> parade
+Parade checks=232 errors=0
+> company
+Company checks=83 errors=0
+> profile
+Profile checks=150 errors=0 isolated=res://build/profile-check-3512-1798672629830-
+> flow
+FLOW checks=211 failures=0 profile=res://build/flow-6564-1798672631422-
+> scenery
+Landscape draw paths OK, 32 stages x 5 castle states x 2 pan directions
+> skyline
+Skyline checks=240 errors=0
+> intro
+Overture scenes=141 checks=792 errors=0
+> plates
+Plate checks=2736 errors=0
+> frames
+Capture failures=0
+> input-960x540
+Physical input (960, 540) x2 bars=(0, 0) buttons=227 issues=0
+> input-1366x768
+Physical input (1366, 768) x2 bars=(203, 114) buttons=227 issues=0
+> input-1440x810
+Physical input (1440, 810) x3 bars=(0, 0) buttons=227 issues=0

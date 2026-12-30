@@ -1,0 +1,46 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 24.5.1.240502 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7900 XT
+
+March dawn result 1 ticks 2951 orders 27 hash 3136352350
+March march result 1 ticks 7614 orders 87 hash 1427701346
+March mixed result 1 ticks 6111 orders 62 hash 1687328407
+March wings result 1 ticks 3370 orders 31 hash 3081133698
+March steam result 1 ticks 2867 orders 28 hash 1237614412
+March night result 1 ticks 3178 orders 29 hash 384454347
+March tiles result 1 ticks 2723 orders 22 hash 1415646870
+March crow result 1 ticks 3373 orders 40 hash 190162555
+March revel result 1 ticks 3117 orders 26 hash 3916127294
+March court result 1 ticks 3487 orders 29 hash 2641747132
+March raiders result 1 ticks 4744 orders 35 hash 4026168646
+March knights result 1 ticks 3117 orders 29 hash 1203389645
+March barrage result 1 ticks 4551 orders 62 hash 1426751640
+March grove result 1 ticks 3731 orders 42 hash 1732566726
+Campaigns [3136352350, 1427701346, 1687328407, 3081133698, 1237614412, 384454347, 1415646870, 190162555, 3916127294, 2641747132, 4026168646, 1203389645, 1426751640, 1732566726]
+army     units 54310 shown 86.653 obscured 4.509 hidden 0.582
+foot     units 14665 shown 86.857 obscured 5.244 hidden 0.873
+range    units 32834 shown 85.205 obscured 4.943 hidden 0.563
+air      units 2740 shown 93.622 obscured 1.168 hidden 0.109
+giants   units 3549 shown 91.864 obscured 0.704 hidden 0.000
+boss     units 522 shown 100.000 obscured 0.000 hidden 0.000
+contact  units 5928 shown 83.308 obscured 5.921 hidden 0.877
+k        units 911 shown 97.165 obscured 0.000 hidden 0.000
+l        units 920 shown 87.566 obscured 0.217 hidden 0.000
+i        units 427 shown 88.437 obscured 3.747 hidden 0.468
+f        units 214 shown 96.526 obscured 2.336 hidden 0.000
+e        units 244 shown 89.928 obscured 1.639 hidden 0.000
+Idle positions=12064 shifts=220 max_delta=30.3000030517578
+Stress
+army     units 9735 shown 49.856 obscured 39.569 hidden 15.871
+foot     units 1326 shown 35.616 obscured 59.201 hidden 30.995
+range    units 4219 shown 46.391 obscured 43.257 hidden 22.162
+air      units 2070 shown 65.453 obscured 20.628 hidden 2.560
+giants   units 1997 shown 47.376 obscured 40.811 hidden 7.311
+boss     units 123 shown 100.000 obscured 0.000 hidden 0.000
+contact  units 1036 shown 49.448 obscured 40.251 hidden 16.892
+k        units 1230 shown 74.162 obscured 9.106 hidden 0.081
+l        units 1196 shown 41.308 obscured 46.321 hidden 6.856
+i        units 690 shown 51.202 obscured 38.986 hidden 7.391
+f        units 190 shown 71.563 obscured 10.000 hidden 1.579
+e        units 47 shown 55.059 obscured 0.000 hidden 0.000
+Idle positions=3299 shifts=132 max_delta=33.5960578918457
+Sight checks=188 errors=0
