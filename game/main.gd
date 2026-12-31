@@ -36,6 +36,9 @@ var ticks := 0
 var orders := []
 var acc := 0.0
 var test_mode := false
+var web:=OS.has_feature("web")
+var browser
+var web_pause
 var measuring:=false
 var step_start:=0
 var save_path := Profile.DEFAULT
@@ -63,8 +66,11 @@ func _ready():
 		test_mode=true
 		save_path="user://test-"+str(OS.get_process_id())+"-"+str(Time.get_ticks_usec())+"-"
 	texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
-	get_window().min_size=Vector2i(480,270)
-	if not test_mode:
+	if web:
+		browser=JavaScriptBridge.get_interface("legionWindow")
+		if not test_mode: save_path="user://epic-legions-3-"
+	else: get_window().min_size=Vector2i(480,270)
+	if not web and not test_mode:
 		var area:=DisplayServer.screen_get_usable_rect()
 		var dim:=Vector2i(480,270)
 		if area.size.x>0 and size_too_big(area.size):
@@ -73,6 +79,7 @@ func _ready():
 	profile=Profile.new(save_path)
 	if profile.resume.is_empty() and profile.stars[profile.tier*8+profile.stage]>0 and profile.stage<7:
 		profile.stage=mini(profile.cleared(profile.tier),7)
+	if web: profile.full=false
 	if profile.full and not test_mode:
 		get_window().mode=Window.MODE_FULLSCREEN
 	ui=Interface.new(self,overlay)
@@ -92,7 +99,17 @@ func _ready():
 	elif profile.recovered: say("存档异常，已回退" if profile.generation else "存档异常，已保留原档",3.5)
 	elif profile.migrated: say("已继承旧版军团进度",3.0)
 	if benchmark: add_child(preload("res://game/benchmark.gd").new())
+	if web:
+		if not OS.is_userfs_persistent(): say("此浏览器可能无法保留进度",5.)
+		if browser: RenderingServer.frame_post_draw.connect(_browser_ready,CONNECT_ONE_SHOT)
 	_refresh()
+
+func _browser_ready():
+	web_pause=JavaScriptBridge.create_callback(_hide_browser)
+	browser.ready(web_pause)
+
+func _hide_browser(_args):
+	if screen=="fight" and sim.result==0: activate("pause")
 
 func size_too_big(size: Vector2i) -> bool:
 	return get_window().size.x>size.x or get_window().size.y+40>size.y
@@ -159,8 +176,10 @@ func _tick():
 
 func _checkpoint():
 	if running and sim.result==0:
+		var old_clock: bool=profile.resume.get("old_clock",false)
 		profile.resume={"tick":ticks,"input":orders.duplicate(),"seed":seed_value,
 			"rules":1 if sim.classic else (2 if sim.local_only else 3),"page":page,"return_page":last_company}
+		if old_clock: profile.resume.old_clock=true
 		if sim.unlocked<profile.unlocked(): profile.resume.roster=sim.unlocked
 	profile.save()
 
@@ -430,6 +449,10 @@ func activate(action: String):
 		"close":
 			switch_to(previous)
 		"sound","music","motion","full":
+			if web and action=="full":
+				if browser and browser.supported(): browser.toggle()
+				else: say("请使用浏览器的全屏功能",2.)
+				return
 			if action=="sound": profile.sounds=not profile.sounds
 			elif action=="music": profile.song=not profile.song
 			elif action=="motion": profile.shake=not profile.shake
@@ -487,7 +510,11 @@ func activate(action: String):
 			else:
 				sound.play("locked",-15)
 				say("未能保存，勋章已退回" if profile.failed else "勋章不足")
-		"quit": _exit_game()
+		"quit":
+			if web:
+				_checkpoint()
+				if not profile.failed: say("进度已保存在浏览器中" if OS.is_userfs_persistent() else "仅在当前页面保留进度",2.)
+			else: _exit_game()
 
 func _exit_game():
 	_checkpoint()
@@ -520,7 +547,7 @@ func _input(e: InputEvent):
 		elif e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_DOWN,MOUSE_BUTTON_WHEEL_UP]:
 			_turn_page(1 if e.button_index==MOUSE_BUTTON_WHEEL_DOWN else -1)
 	elif e is InputEventKey and e.pressed and not e.echo:
-		if e.keycode==KEY_F11: activate("full")
+		if e.keycode==KEY_F11 and not web: activate("full")
 		elif screen in ["fight","camp"] and e.keycode>=KEY_F1 and e.keycode<=KEY_F1+R.TITLES.size() and not (e.alt_pressed or e.ctrl_pressed or e.meta_pressed):
 			_jump_page(e.keycode-KEY_F1)
 		elif e.keycode==KEY_ESCAPE and index_open:

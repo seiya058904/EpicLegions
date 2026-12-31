@@ -270,10 +270,10 @@ func _title():
 	var caption:="踏上征途" if p.cleared(0)==0 else "继续出征"
 	_button("start",caption,173,198,134,30,1)
 	_pinions(173,201,134)
-	var items:=["map","camp","settings","quit"]
+	var items:=["map","camp","settings"] if g.web else ["map","camp","settings","quit"]
 	for i in items.size():
 		var key: String=items[i]
-		var x:=110+i*66
+		var x:=110+i*66+(33 if g.web else 0)
 		_button(key,"",x,232,62,23,5)
 		var y:=232-int(hover==key)+2*int(last_press==key and g.t-pressed_at<.104)
 		_piece(x+9,y+3,16*i,86,16,15)
@@ -1027,7 +1027,7 @@ func _result():
 		_word(_intel(),240,146,FOREST)
 		_word("可在军营提升兵种等级" if p.seals>=2 else "击败敌兵也能获得勋章",240,164,RUST)
 	else:
-		_word("三星达成" if r.stars==3 else ("还需保留 65% 城防" if r.stars==1 else "再快 %d 秒可得三星"%(seconds-p.goal())),240,147,FOREST)
+		_word("三星达成" if r.stars==3 else ("还需保留 65% 城防" if r.stars==1 else "再快 %d 秒可得三星"%(seconds-r.get("goal",p.goal()))),240,147,FOREST)
 		_word("本关最快  %d 秒"%p.best[p.tier*8+p.stage],240,164,RUST)
 	_button("map","选关",118,186,62,25)
 	_button("camp","军营",187,186,65,25,2)
@@ -1067,7 +1067,8 @@ func _band():
 func _sound_panel():
 	_banner("设 置",240,53,116)
 	_band()
-	var values: Array=[p.song,p.sounds,p.shake,p.full]
+	var full: bool=g.browser.full() if g.web and g.browser else p.full
+	var values: Array=[p.song,p.sounds,p.shake,full]
 	for i in 4:
 		var s: String=["音乐","音效","震屏强光","全屏"][i]
 		var key: String=["music","sound","motion","full"][i]
@@ -1125,7 +1126,7 @@ func _modal():
 			_button("resume","继续战斗",171,84,138,24,1)
 			_button("settings","设置",171,117,138,23,2)
 			_button("abandon","放弃本局",171,149,138)
-			_button("quit","保存并退出",171,181,138,23,5)
+			_button("quit","保存进度" if g.web else "保存并退出",171,181,138,23,5)
 			_word("空格暂停  ·  数字键出兵",240,220,FOREST)
 		"confirm":
 			_banner("放 弃 本 局",240,67,126,true)
@@ -1149,5 +1150,5 @@ func paint():
 		var note:="存档已变更，重启后读取" if p.conflict else "存档写入失败，请检查磁盘空间"
 		if g.exit_warning>g.t: note="未能保存，再次退出将丢失进度"
 		_ribbon(note,240,36,178)
-	elif g.ttl>0: _ribbon(g.message,240,195 if g.running else 17,166)
+	elif g.ttl>0: _ribbon(g.message,240,195 if g.screen=="fight" else 17,166)
 	hover=hit(g.pointer)

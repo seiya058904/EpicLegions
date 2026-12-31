@@ -23,6 +23,11 @@ func run():
 	expect(old.save(),"Seed v2")
 	old.resume={"tick":24,"seed":3,"page":8,"return_page":1,"rules":3,"input":[0,1]}
 	expect(old.save(),"Suspend v2")
+	for n in 2:
+		var path:=prior+str(n)+".sav"
+		var schema: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(path))
+		schema.version=6
+		write_slot(path,JSON.stringify(schema).to_utf8_buffer())
 	var good:=FileAccess.get_file_as_bytes(prior+"0.sav")
 	var earlier:=FileAccess.get_file_as_bytes(prior+"1.sav")
 	var p=Profile.new(target,[prior,older])
@@ -38,6 +43,7 @@ func run():
 	g._tick()
 	g.activate("pause")
 	var restored=Profile.new(target,[prior,older])
+	expect(restored.goal()==83 and restored.resume.old_clock,"Lost the previous time limit on second pause")
 	expect(restored.generation==4 and not restored.migrated and restored.resume.tick==25,"Rotate resume")
 	expect(FileAccess.get_file_as_bytes(prior+"0.sav")==good and FileAccess.get_file_as_bytes(prior+"1.sav")==earlier,"Prior profile changed")
 	expect(not p.save() and p.conflict and p.failed,"Stale writer replaced profile")
@@ -52,7 +58,9 @@ func run():
 	back=Profile.new(target,[prior,older])
 	expect(back.generation==2 and back.recovered and back.migrated and back.save(),"Both invalid")
 	expect(FileAccess.file_exists(target+"recovery-1-00.bak"),"Empty input overwritten")
-	var future:=good.get_string_from_utf8().replace("\"version\":7","\"version\":999").to_utf8_buffer()
+	var later: Dictionary=JSON.parse_string(good.get_string_from_utf8())
+	later.version=999
+	var future:=JSON.stringify(later).to_utf8_buffer()
 	write_slot(target+"0.sav",future)
 	back=Profile.new(target)
 	expect(not back.save() and back.conflict and FileAccess.get_file_as_bytes(target+"0.sav")==future,"Future record overwritten")

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>史诗军团 · Epic Legions</title>
+<meta name="theme-color" content="#151329">
+<meta name="description" content="指挥八个像素军团，横跨海岛、星轨和云庭。点兵出征，自动交战。">
+$GODOT_HEAD_INCLUDE
+<style>
+* {box-sizing:border-box}
+html,body {height:100%;margin:0;overflow:hidden}
+body {display:grid;place-items:center;background:#131025;color:#fff0c1;font:15px/1.6 system-ui,sans-serif}
+body::before {content:"";position:fixed;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse at center,#2d3054 0,#151329 72%);z-index:-1}
+canvas {position:absolute;display:block;touch-action:none;image-rendering:pixelated;outline:none;
+ box-shadow:0 0 0 2px #251832,0 0 0 3px #975630,0 0 0 4px #452641,0 16px 38px #0a061e99}
+#veil {position:fixed;inset:0;display:grid;align-content:center;justify-items:center;
+ background:radial-gradient(ellipse at center,#283363,#151329 72%);text-align:center;padding:12px}
+#veil[hidden],footer[hidden] {display:none}
+#veil img {width:72px;height:72px;image-rendering:pixelated}
+h1 {margin:6px 0;color:#ffd56a;font-size:30px;letter-spacing:.16em;text-shadow:0 3px #6e3035}
+h1 small {display:block;font:700 11px/2 system-ui;letter-spacing:.25em;color:#fff4c8}
+progress {appearance:none;margin:16px 0 6px;width:min(70vw,256px);height:12px;border:2px solid #09081c;background:#453252;accent-color:#ffbc42}
+progress::-webkit-progress-bar {background:#453252}
+progress::-webkit-progress-value {background:#ffbc42;border-top:2px solid #fff1a1}
+p {margin:.4em auto;max-width:32em}
+a {color:#9de5ed;text-underline-offset:4px}
+footer {position:fixed;bottom:8px;display:flex;gap:1.4em;justify-content:center;align-items:center;font-size:13px;color:#d2cae1}
+@media(max-width:550px){footer{flex-wrap:wrap;gap:.4em 1em}footer span{width:100%;text-align:center}}
+</style>
+</head>
+<body>
+<canvas width="480" height="270" tabindex="0" id="canvas" aria-label="史诗军团。点击兵牌或按数字键出兵，空格暂停。"></canvas>
+<footer hidden><span>点击兵牌出兵 · 空格暂停 · 进度保存在本浏览器</span>
+<a href="https://github.com/seiya058904/EpicLegions/releases/tag/v3.0.0" target="_blank" rel="noopener">下载游戏</a>
+<a href="https://github.com/seiya058904/EpicLegions/tree/v3.0.0/licenses" target="_blank" rel="noopener">制作与许可</a></footer>
+<div id="veil">
+<img src="index.icon.png" alt="">
+<h1>史诗军团<small>EPIC LEGIONS</small></h1>
+<progress max="100" aria-label="载入进度"></progress>
+<p id="notice" role="status">正在集结军团…</p>
+<a hidden id="download" href="https://github.com/seiya058904/EpicLegions/releases/tag/v3.0.0">下载 Windows 版</a>
+</div>
+<noscript>请开启 JavaScript 后重新载入游戏。</noscript>
+<script src="$GODOT_URL"></script>
+<script>
+'use strict';
+const canvas = document.querySelector('canvas');
+const veil = document.querySelector('#veil');
+const footer = document.querySelector('footer');
+const notice = document.querySelector('#notice');
+const bar = document.querySelector('progress');
+const config = $GODOT_CONFIG;
+const nativeWidth = 480, nativeHeight = 270;
+let pauseBattle = null;
+function fit() {
+  const ratio = window.devicePixelRatio || 1;
+  const w = Math.round(innerWidth * ratio), h = Math.round(innerHeight * ratio);
+  const scale = Math.max(1,Math.floor(Math.min(w/nativeWidth,h/nativeHeight)));
+  const width = scale*nativeWidth, height = scale*nativeHeight;
+  canvas.style.cssText = 'width:'+width/ratio+'px;height:'+height/ratio+'px;left:'+
+    Math.floor((w-width)/2)/ratio+'px;top:'+Math.floor((h-height)/2)/ratio+'px';
+  footer.hidden = !veil.hidden || h-height < (innerWidth>550 ? 80:160)*ratio;
+  if (w<nativeWidth || h<nativeHeight) {
+    if (!document.body.dataset.started) return;
+    if (pauseBattle && veil.hidden) pauseBattle();
+    bar.hidden = true;
+    notice.textContent = '请横屏或放大浏览器窗口后游玩。';
+    veil.hidden = false;
+  } else if (document.body.dataset.started) {
+    veil.hidden = true;
+    footer.hidden = h-height < (innerWidth>550 ? 80:160)*ratio;
+  }
+}
+function fail(message) {
+  delete document.body.dataset.started;
+  notice.textContent = message;
+  bar.hidden = true;
+  veil.hidden = false;
+  footer.hidden = true;
+  document.querySelector('#download').hidden = false;
+}
+addEventListener('resize',fit);
+document.addEventListener('visibilitychange',()=>{
+  if (document.hidden && pauseBattle) pauseBattle();
+});
+document.addEventListener('fullscreenchange',fit);
+canvas.addEventListener('contextmenu', e=>e.preventDefault());
+canvas.addEventListener('webglcontextlost',()=>fail('图形连接已中断，请刷新页面恢复最近的存档。'));
+window.legionWindow = {
+  full:()=>Boolean(document.fullscreenElement),
+  supported:()=>Boolean(document.fullscreenEnabled),
+  toggle:()=> (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(()=>{}),
+  ready:pause=>{
+    pauseBattle = pause;
+    document.body.dataset.started = '1';
+    veil.hidden = true;
+    fit();
+    canvas.focus({preventScroll:true});
+  }
+};
+async function start() {
+  try {
+    const missing=Engine.getMissingFeatures({threads:$GODOT_THREADS_ENABLED});
+    if (missing.length) return fail('浏览器缺少 '+missing.join('、')+'，请启用硬件加速或更换浏览器。');
+    const game=new Engine(config);
+    await game.startGame({
+      canvas,canvasResizePolicy:0,
+      onProgress:(got,all)=>{
+        if (all>0) {
+          bar.value=100*got/all;
+          notice.textContent=got>=all?'正在展开地图…':'正在集结军团… '+Math.floor(bar.value)+'%';
+        }
+      },
+      onExit:()=>fail('游戏已关闭。刷新页面即可重新进入。')
+    });
+    // Hold the per-origin lock until the tab leaves.
+    await new Promise(()=>{});
+  } catch(error) {
+    console.error(error);
+    fail('游戏未能载入，请刷新重试。');
+  }
+}
+fit();
+if (navigator.locks) {
+  navigator.locks.request('EpicLegions-v3-save',{ifAvailable:true},lock=>
+    lock ? start() : fail('游戏已在另一个标签页打开。请先关闭它，再刷新本页。'));
+} else start();
+</script>
+</body>
+</html>

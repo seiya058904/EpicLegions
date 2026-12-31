@@ -10,6 +10,12 @@ const Clouds=preload("res://game/clouds.gd")
 const SKY:=Clouds.ROUTE
 const MAIN_COUNT := 24
 const RECORDS := (SKY+1)*8
+# Timed stars reward efficient counters. First wins, training and combat
+# are independent of these targets. Imported battles retain their old clock.
+const GOALS=[
+	[49,46,48,55,54,61,57,78], [46,54,46,51,54,58,60,76],
+	[46,55,48,55,54,63,60,78], [47,49,57,51,56,65,60,70],
+	[47,48,49,57,56,52,65,61], [46,47,52,60,54,65,57,61]]
 const DEFAULT := "user://legions3-"
 const SECOND := "user://legions2-"
 const MAX_SLOT := 1048576
@@ -101,6 +107,7 @@ func _read_pair(prefix: String):
 		training_from=int(raw.get("trained",0)) if raw.version>=4 else 0
 		# A stale convenience preset never invalidates a completed campaign.
 		squad=decode_squad(raw.get("squad",[]))
+		if raw.version<7 and not resume.is_empty(): resume.old_clock=true
 		if raw.version==1 and not resume.is_empty():
 			resume.rules=1
 			for i in resume.input.size():
@@ -179,6 +186,7 @@ func _valid(d) -> bool:
 	if not d.get("resume") is Dictionary: return false
 	var r: Dictionary = d.resume
 	if not r.is_empty():
+		if not r.get("old_clock",false) is bool: return false
 		if not _integer(r.get("rules",2),1,3): return false
 		var stride:=10 if legacy else STRIDE
 		if r.get("rules",2)==1: allowed=mini(6,allowed)
@@ -284,6 +292,7 @@ func buy(kind: int) -> bool:
 	return false
 
 func goal() -> int:
+	if not resume.get("old_clock",false): return GOALS[tier][stage]
 	if tier==SKY: return Clouds.GOALS[stage]
 	if tier==RAIL: return Railway.GOALS[stage]
 	if tier==VOYAGE: return [58,63,71,76,68,77,83,94][stage]
@@ -293,10 +302,11 @@ func first_reward() -> int:
 	return 4+stage/2+(tier-2 if tier>=VOYAGE else tier)
 
 func finish(won: bool,hp: float,kills: int,seconds: int) -> Dictionary:
+	var target:=goal()
 	resume={}
 	train_veterans()
 	var index := stage+8*tier
-	var count := int(won)+int(won and hp>=.65)+int(won and hp>=.65 and seconds<=goal())
+	var count := int(won)+int(won and hp>=.65)+int(won and hp>=.65 and seconds<=target)
 	var reward := int(kills>0)
 	var fresh: bool = stars[index]==0 and won
 	var before := unlocked()
@@ -310,4 +320,4 @@ func finish(won: bool,hp: float,kills: int,seconds: int) -> Dictionary:
 	for recruit in range(before,unlocked()):
 		levels[recruit]=maxi(levels[recruit],R.join_level(recruit))
 	save()
-	return {"stars":count,"reward":reward,"fresh":fresh,"new_unit":before if unlocked()>before else -1}
+	return {"goal":target,"stars":count,"reward":reward,"fresh":fresh,"new_unit":before if unlocked()>before else -1}
