@@ -3,6 +3,7 @@ from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 from hashlib import sha256
 from argparse import ArgumentParser
+import subprocess
 import re
 import shutil
 import os
@@ -67,7 +68,9 @@ def windows(exe):
     copy_current(exe,program)
     guide = dist/'游玩说明.txt'
     copy_current(root/'docs/游玩说明.md',guide)
-    paths = [program,guide]
+    terms = dist/'LICENSE'
+    copy_current(root/'LICENSE',terms)
+    paths = [program,guide,terms]
     for p in members(root/'licenses'):
         if p.name == '.gdignore':
             continue
@@ -78,9 +81,9 @@ def windows(exe):
 
 
 def sources():
-    paths = {root/p for p in ['.gitignore','project.godot','main.tscn','export_presets.cfg','README.md',
+    paths = {root/p for p in ['.gitignore','.gitattributes','LICENSE','project.godot','main.tscn','export_presets.cfg','README.md',
                               'build/.gdignore','evidence/.gdignore','交付/.gdignore']}
-    for folder in ['art','game','tests','tools','docs','audio','licenses']:
+    for folder in ['art','game','tests','tools','docs','audio','licenses','web','.github/workflows']:
         paths.update(members(root/folder))
     # Include only screenshots and small logs actually linked by the round notes.
     for doc in [p for p in paths if p.suffix == '.md']:
@@ -94,6 +97,11 @@ def sources():
                 if file.suffix not in ('.log','.png') or file.relative_to(root).parts[0] not in ('evidence','build'):
                     raise ValueError(f'Unexpected extra document reference {href}')
                 paths.add(file)
+    if (root/'.git').exists():
+        files = subprocess.check_output(['git','ls-files','-z'],cwd=root).decode('utf-8')
+        tracked = {root/p for p in files.split('\0') if p}
+        if paths != tracked:
+            raise ValueError('Source list differs from Git: ' + str(sorted(paths ^ tracked)[:10]))
     zip_and_check('Godot',[(p,'EpicLegions-Godot/'+p.relative_to(root).as_posix()) for p in sorted(paths)])
 
 
@@ -111,7 +119,7 @@ def main():
     if 'src' in args.tasks:
         sources()
     if 'hash' in args.tasks:
-        files = [p for p in members(out) if p.name not in ('SHA256SUMS.txt','.gdignore')]
+        files = [out/f'{release}-{suffix}' for suffix in ('Windows-x64.zip','Godot.zip','Gameplay.mp4')]
         sums = [digest(f)+'  '+f.relative_to(out).as_posix() for f in files]
         (out/'SHA256SUMS.txt').write_text('\n'.join(sums)+'\n',encoding='utf-8',newline='\n')
         print('Checksums',len(files))

@@ -1,5 +1,7 @@
 """Run the actual Godot scene checks and reject partial runs, even on exit code zero."""
 from argparse import ArgumentParser
+import csv
+import hashlib
 import os
 from pathlib import Path
 import re
@@ -47,6 +49,27 @@ SUITE = {
 }
 
 
+def check_release_inputs():
+    with (ROOT/'licenses/Freesound-verification.tsv').open(encoding='utf-8') as table:
+        rows = list(csv.DictReader(table, delimiter='\t'))
+    if len({x['id'] for x in rows}) != 16 or len(rows) != 16:
+        raise SystemExit('Check the register of CC0 recordings')
+    for row in rows:
+        sound = ROOT/'audio'/row['file']
+        if (not row['license_url'].endswith('/publicdomain/zero/1.0/')
+                or row['source'] != f"https://freesound.org/people/{row['creator']}/sounds/{row['id']}/"
+                or hashlib.sha256(sound.read_bytes()).hexdigest() != row['game_file_sha256']):
+            raise SystemExit('Incorrect audio credit or payload for ' + row['file'])
+    version = re.search(r'^config/version="([0-9.]+)"', (ROOT/'project.godot').read_text(encoding='utf-8'), re.M)[1]
+    presets = (ROOT/'export_presets.cfg').read_text(encoding='utf-8')
+    for key in ['file_version','product_version']:
+        if f'application/{key}="{version}.0"' not in presets:
+            raise SystemExit('Mismatched executable ' + key)
+    if os.getenv('GITHUB_REF_TYPE') == 'tag' and os.getenv('GITHUB_REF_NAME') != 'v'+version:
+        raise SystemExit('Tag and game version do not match')
+    print('Verified', len(rows), 'CC0 payloads and release',version)
+
+
 def check_event_paths():
     # Godot accepts a case hidden behind a comma-separated match arm.
     # Check the shared dispatch points before a spell can steal another's sound or art.
@@ -81,11 +104,14 @@ if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('--godot', default=os.environ.get('GODOT') or shutil.which('godot') or LOCAL)
     parser.add_argument('--render', action='store_true', help='also open the actual OpenGL renderer')
+    parser.add_argument('--engine-only', action='store_true', help='skip the Python art and sound generators')
     opts = parser.parse_args()
+    check_release_inputs()
     (ROOT/'build').mkdir(exist_ok=True)
     check_event_paths()
     run('pack',[opts.godot,'--headless','--path','.','--script','tools/pack.gd','--','--check'],'Packed cells=5608')
     for name in ('units','landscape','coasts','railway','express','court','skyline','airmap','borders','afterglow','keeps','fragments','chart','auxiliaries','tide','amber','grove','steam','sky','revel','guardians','high_magic','title','insignia','overture','heraldry','ordnance','bookmarks','band','score','rail_score','wind_score','soundscape'):
+        if opts.engine_only: break
         run('art-'+name,[sys.executable,'-B','tools/'+name+'.py','--check'],'.+')
     for name,(path,marker) in SUITE.items():
         gpu = name in ('plumes','frames','input','plates','intro','skyline') or (name in ('company','parade','training','scouts','band','siege','motion','squad','tide','amber','grove','guardians','stars','skyguards','steam','court','revel','clouds','rail','voyage') and opts.render)
