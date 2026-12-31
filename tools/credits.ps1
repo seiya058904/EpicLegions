@@ -24,5 +24,5 @@ foreach($item in $links){
     }
     Start-Sleep -Milliseconds 500
 }
-$lines | Set-Content -LiteralPath (Join-Path $repo 'build/credits.tsv') -Encoding utf8NoBOM
+[IO.File]::WriteAllText((Join-Path $repo 'build/credits.tsv'),($lines -join "`n")+"`n",[Text.UTF8Encoding]::new($false))
 if ($fail) {throw "$fail incomplete source checks"}
