@@ -413,6 +413,16 @@ def regional(stage, side, damage):
             elif stage==6: gem(d,16,151,6,12,BRASS)
             elif stage==5: star(d,14,157,6,CREAM)
             elif stage in [1,2]: prism(d,12,142,6,27,WOOD)
+        # Fallen lengths of the faction standard, half buried.
+        cloth=['163066','2259ac','32c6e4'] if not side else ['601936','bf243a','ff7254']
+        d.line(INK,12,170,36,157,38,158,13,172)
+        d.line(BRASS[3],13,170,36,158)
+        d.poly(INK,30,162,41,158,53,166,46,164,42,169,34,166,29,167)
+        d.poly(cloth[1],32,162,41,159,47,164,44,163,41,167,35,165,31,166)
+        d.line(cloth[2],32,162,40,159,45,162)
+        d.line(cloth[0],34,164,40,162,44,165)
+        d.egg(36,158,2,2,INK)
+        d.dot(36,157,CREAM)
         return d
     d=Sheet(80,184)
     art.wall(d,side)
@@ -425,7 +435,34 @@ def regional(stage, side, damage):
         route.deck(d,stage%8)
     else:
         ally(d,stage)
+    # A staggered stone bond with a lit arris and a cool recess. Keep away
+    # from the outer contours, where a tower can be several pixels narrower.
+    for y in range(132,176,7):
+        for x in range(8+(y//7%2)*6,72,12):
+            if 24<=x<64: continue
+            shadow=mix(p[3],p[0],.26)
+            d.box(x,y,6,1,shadow)
+            d.box(x,y,1,5,shadow)
+            d.box(x+1,y+1,4,1,mix(p[3],p[5],.40))
     art.gate(d,side)
+    # Open portcullis, lantern niches and four receding steps. The aperture
+    # is kept dark at centre for the silhouette of emerging soldiers.
+    for x in [37,55]:
+        d.box(x,155,3,22,WOOD[0])
+        d.box(x+1,158,1,17,WOOD[2])
+        d.box(x+1,164,1,8,FLAME)
+        d.box(x+1,166,1,4,CREAM)
+        d.box(x,171,3,2,WOOD[3])
+    for i in range(4):
+        d.box(40-i,173+2*i,15+2*i,2,WOOD[0])
+        d.box(40-i,173+2*i,15+2*i,1,BRASS[5-i])
+    for x in [32,61]:
+        d.box(x,159,2,8,p[2])
+        d.box(x,160,1,6,p[5])
+        d.dot(x+1,158,CREAM)
+    for x in range(39,57,4):
+        d.dot(x,153,SUN)
+        d.dot(x,157,BRASS[4])
     art.standard(d,38,120 if side else 118,side,damage==2)
     if side:
         # Gold tines read at native size even against warm roofs.

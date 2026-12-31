@@ -40,6 +40,18 @@ const FIELDS := [
 	preload("res://art/land/field_30.png"),
 	preload("res://art/land/field_31.png"),
 ]
+const BORDERS=preload("res://art/land/borders.png")
+# Haze is drawn between strips, never over characters or projectiles.
+const AIR:=[
+	Color("fff3c6"),Color("ffd099"),Color("ff9962"),Color("93c6ec"),
+	Color("ffcddd"),Color("71a0e0"),Color("ff8a52"),Color("e26286"),
+	Color("ceffff"),Color("ffdbc7"),Color("ffffbb"),Color("ffcb84"),
+	Color("50b7e8"),Color("da8aa2"),Color("b2e8ff"),Color("fe956d"),
+	Color("badeff"),Color("ffdb99"),Color("97eeea"),Color("ffc383"),
+	Color("ecddff"),Color("ff7635"),Color("3ad3cc"),Color("e2b3fb"),
+	Color("c8edff"),Color("fdf2ab"),Color("ffdaef"),Color("ffd5b8"),
+	Color("e579a4"),Color("70b1da"),Color("ff7430"),Color("fff4bb")
+]
 const FORTS := preload("res://art/land/forts.png")
 const KEEPS := preload("res://art/land/keeps.png")
 const SUN_X := [292,186,284,308,181,317,334,240,249,164,326,192,246,290,274,163,302,175,277,338,184,263,251,302,345,122,240,326,310,227,240,240]
@@ -82,6 +94,9 @@ func paint(canvas: Node2D, stage: int, time: float, pan: float, left_hp: float, 
 	elif stage>=16: Rail.distant(canvas,stage-16,time,pan,local_only)
 	elif stage>=8: Sea.distant(canvas,stage,time,pan)
 	else: _sky_light(canvas, stage, time)
+	var haze: Color=AIR[stage]
+	haze.a=.29-.12*NIGHT[stage]
+	canvas.draw_texture_rect_region(BORDERS,Rect2(-5,14,490,128),Rect2(300,0,480,128),haze)
 	_strip(canvas, field, -16 - drift, 74, 415, 94)
 	if stage>=24: Court.middle(canvas,stage-24,time,pan)
 	if stage < 2:
@@ -99,13 +114,50 @@ func paint(canvas: Node2D, stage: int, time: float, pan: float, left_hp: float, 
 			var glint := Color("ffde88") if stage >= 6 else Color("feffff")
 			glint.a = 0.32 + 0.30 * sin(t)
 			canvas.draw_rect(Rect2(x, 132 + (i * 13) % 7, 4 + roundi(2.0 * sin(t)), 1), glint)
+	haze.a=.22 if stage>=8 else .11
+	canvas.draw_texture_rect_region(BORDERS,Rect2(-5,33,490,119),Rect2(300,0,480,128),haze)
 	_strip(canvas, field, -16, 138, 509, 80)
 	if stage>=24: Court.details(canvas,stage-24,time,calm)
 	elif stage>=16: Rail.details(canvas,stage-16,time,pan)
 	elif stage>=8: Sea.details(canvas,stage,time,pan)
 	else: _weather(canvas, stage, time)
+	_light_path(canvas,stage,time,drift)
 	castle(canvas, stage, time, 1, left_hp)
 	castle(canvas, stage, time, -1, right_hp)
+	if left_hp>=0 and right_hp>=0:
+		for side in 2:
+			var shift:=roundi(pan*10.)+roundi(1.6*sin(time*.8+side))
+			var edge: int=-16 if not side else 384
+			canvas.draw_texture_rect_region(BORDERS,Rect2(edge-shift,-6,112,72),
+				Rect2(300+224*(stage%3)+112*side,400+72*(stage/3),112,72))
+
+
+func _light_path(c: Node2D,k: int,t: float,drift: int):
+	var tint: Color=AIR[k]
+	var night: float=NIGHT[k]
+	var sx: int=SUN_X[k]
+	var pulse:=sin(t*.32+k)
+	# Broad pools separate the bright ridge from the ground plane. Windows
+	# break the beam into columns on the greenhouse and the cloud stages.
+	var beam_x:=sx-54-drift+roundi(10*pulse)
+	tint.a=.66+pulse*.19
+	c.draw_texture_rect_region(BORDERS,Rect2(beam_x,54,111,96),Rect2(300+116*(k%6),192,111,96),tint)
+	var shade:=Color("24183f")
+	shade.a=.38-.19*night
+	c.draw_texture_rect_region(BORDERS,Rect2(-4,143,488,63),Rect2(300,0,480,128),shade)
+	var shadow:=Color("231537",.24+night*.15)
+	for side in 2:
+		var end:=side*480
+		var s:=1-2*side
+		# Splayed stone courses in the shadow cast by each gate.
+		c.draw_texture_rect_region(BORDERS,Rect2(54 if not side else 311,165,s*115,40),Rect2(300,132,64,48),shadow)
+		c.draw_rect(Rect2(end+6*s if side==0 else end-86,180,80,2),Color("23173c36"))
+		if k in [3,5,8,13,14,18,22,26,29,31]:
+			for j in 4:
+				var wave:=sin(t*2.7+j*1.4+k)
+				var x:=end+s*(81+((j*113+k*23)%87))
+				tint.a=.28+.22*wave
+				c.draw_rect(Rect2(x,163+j*8,7+roundi(5*wave),1),tint)
 
 
 func _sky_light(c: Node2D, stage: int, time: float):
@@ -179,6 +231,14 @@ func castle(canvas: Node2D, stage: int, time: float, side: int, hp: float) -> vo
 	elif team==1 and stage>=8: Sea.landmark(canvas,x,y,stage,time,damage)
 	elif team==1: _landmark(canvas,x,y,stage,time,damage,warm)
 	else: _sprite(canvas, x, y + 119, 432, sy + 119, 80, 65, Color(1,1,1,warm))
+	# The portcullis throws broken bands of light onto the lane.
+	var floor_light:=Color("ffb14c")
+	floor_light.a=.38+warm*.44+.08*sin(9*time+stage)
+	var shimmer:=(floori(time*6)+team*3)%8
+	canvas.draw_texture_rect_region(BORDERS,Rect2(x-8 if not team else x-22,y+157,110*side,44),
+		Rect2(300+shimmer%4*110,310+shimmer/4*44,110,44),floor_light)
+	if damage>0:
+		_siege(canvas,x,y,side,damage,time)
 	if hit > 0.0:
 		# Only sample the arch. The top of this atlas column holds flag frames.
 		_sprite(canvas, x, y + 136, 320, sy + 136, 80, 48, Color(1, 1, 1, hit))
@@ -194,6 +254,21 @@ func castle(canvas: Node2D, stage: int, time: float, side: int, hp: float) -> vo
 		var glow := 0.74 + 0.16 * sin(time * 15.0 + j * 7.0)
 		_sprite(canvas, px - 7, 133 + y, 320 + frame * 14, sy + 33, 14, 20)
 		_sprite(canvas, px - 16, 132 + y, 400, 54, 32, 32, Color(1, 1, 1, glow))
+
+
+func _siege(c: Node2D,x: int,y: int,side: int,damage: int,t: float):
+	for i in damage:
+		var px:=x+(0 if side==1 else 79)+side*(65 if i==0 else 18)
+		var py:=y+(126 if i==0 else 147)
+		var phase:=t*7.1+i*2.35
+		var frame:=posmod(floori(phase*2),12)
+		_sprite(c,px-7,py-16,320+frame*14,33 if side>0 else 217,14,20)
+		_sprite(c,px-16,py-20,400,54,32,32,Color(1,.53,.22,.68+.19*sin(phase)))
+		for j in 4:
+			var age:=fposmod(.133*phase+.27*j,1.)
+			var dx:=roundi(age*age*13+sin(phase*.35+j)*3)
+			var dy:=roundi(age*32+4)
+			c.draw_rect(Rect2(px-side*dx,py-dy,2 if age<.19 else 1,2),Color(1,.67,.2,1.-age))
 
 
 func damage_state(hp: float) -> int:
@@ -302,6 +377,10 @@ func _weather(canvas: Node2D, stage: int, time: float) -> void:
 
 func foreground(canvas: Node2D, stage: int, time: float, pan: float) -> void:
 	_strip(canvas, FIELDS[stage], -16 - roundi(pan * 12.0), 185, 589, 95)
+	for team in 2:
+		var dx:=roundi(pan*13.)+5
+		canvas.draw_texture_rect_region(BORDERS,Rect2(team*364-15-dx,179,148,32),
+			Rect2(team*148,stage*32,148,32))
 	if stage == 3:
 		for i in 7:
 			var t := fposmod(time * 1.8 + i * 0.71, 1.0)
