@@ -103,8 +103,8 @@ func measure():
 		else: prev.erase(u.id)
 
 func summary(crowd:=false):
-	var minima: Dictionary=({"army":.487,"foot":.34,"range":.44,"giants":.46,"air":.63,"contact":.48,"boss":.98}
-		if crowd else {"army":.85,"foot":.82,"range":.84,"giants":.91,"air":.91,"contact":.82,"boss":.98})
+	var minima: Dictionary=({"army":.52,"foot":.36,"range":.485,"giants":.46,"air":.69,"contact":.525,"boss":.98}
+		if crowd else {"army":.88,"foot":.87,"range":.86,"giants":.915,"air":.95,"contact":.845,"boss":.98})
 	for key in minima:
 		expect(stats.has(key) and stats[key][1]>=stats[key][0]*minima[key],"Covered sprites in "+key)
 	expect(stats.army[3]<(.18 if crowd else .008)*stats.army[0],"Too many invisible units")

@@ -3,6 +3,7 @@ from argparse import ArgumentParser
 from math import sin, cos, tau, radians
 from pathlib import Path
 from PIL import Image, ImageColor, ImageDraw
+from livery import costume
 from units import Pixels, ART, FRAMES, MITT, BOOT, IRON, eyes, STEEL, HORN, WING
 
 # The owl and the winter magic keep a cold hue on both teams.
@@ -625,6 +626,7 @@ CROPS=[(2,-11),(2,-11),(1,-13),(0,-13),(1,-13),(6,-20),(1,-9)]
 
 def draw_frame(artist,k,side,state,i):
     a=Pose(side,k)
+    costume(a,artist.__name__,state,i)
     artist(a,state,i)
     if a.overflow:
         raise ValueError((artist.__name__,side,state,i,len(a.overflow),sorted(a.overflow)[:4]))

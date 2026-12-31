@@ -3,6 +3,9 @@ extends RefCounted
 ## No runtime sprite nodes or emitters. All motion is computed on the battle clock.
 const GuardianFX:=preload("res://game/guardian_effects.gd")
 const DARTS = preload("res://art/ordnance.png")
+const ACCENTS=preload("res://art/fx/afterglow.png")
+const LATE_SMOKE:={"burst":.20,"dust":.08,"ruin":.27,"powder":.19,"poof":.18,"slam":.29,"land":.27}
+const MOTIFS:={"block":0,"parry":0,"burst":1,"powder":1,"frost":2,"bolt":3,"zap":3,"ruin":6,"cut":7,"red":7}
 const DATA = preload("res://game/atlas.gd").DATA
 const R = preload("res://game/roster.gd")
 const WARM := Color("ffb13e")
@@ -18,6 +21,9 @@ class Burst:
 	var life: float
 	var weight: float
 	var axis: Vector2
+	var settle: float
+	var motif: int
+	var packed:=false
 
 var revel:=preload("res://game/revel_effects.gd").new()
 var sky:=preload("res://game/sky_effects.gd").new()
@@ -87,6 +93,9 @@ func play(key: String,x: float,y: float,side:=1,weight:=1.0,delay:=0.0,axis:=Vec
 	var b := pool[active]
 	active+=1
 	b.name=key
+	b.settle=LATE_SMOKE.get(key,2.)
+	b.motif=MOTIFS.get(key,-1)
+	b.packed=key in ["hit","parry","cut","red","crack","claw","block","shell","zap"]
 	b.axis=axis
 	b.x=roundi(x)
 	b.y=roundi(y)
@@ -344,6 +353,13 @@ func draw(c: Node2D,sim,ink: bool):
 		if u.hp<=0: continue
 		var x:=roundi(u.draw_x)
 		var y:=roundi(u.draw_y)
+		if ink and u.state=="cast" and u.phase>.08 and u.phase<.47:
+			var p: float=(u.phase-.08)/.39
+			var hue:=WARM if u.kind in [R.MAGE,R.DRAGON] else (SKY if u.kind in [R.OWL,R.BELL,R.HARP] else COOL)
+			var radius:=roundi(14.*(1.-p)+1)
+			for i in 4:
+				var a:=p*3.7+i*PI*.5
+				c.draw_rect(Rect2(x+u.side*10+roundi(radius*cos(a)),y-16+roundi(radius*sin(a)),2,1),hue)
 		if ink and (u.tiger_until>sim.elapsed or u.hushed_until>sim.elapsed or u.kind==R.DANCE):
 			revel.unit(c,u,x,y,sim.elapsed)
 		if ink and (u.thread_until>sim.elapsed or u.banner_until>sim.elapsed or u.kind in [R.RAM,R.PHOENIX,R.MILL]):
@@ -426,6 +442,10 @@ func draw(c: Node2D,sim,ink: bool):
 		elif ink:
 			var end:=Vector2(s.draw_x,s.draw_y).round()
 			var dir:=Vector2.from_angle(s.draw_angle)
+			if s.volley>0 and s.phase>.08 and s.phase<.97 and s.kind==R.BOW:
+				var last: Vector2=s.trace(s.phase-.048)
+				c.draw_line(last.round(),(end-dir*6.).round(),Color("ffd07b85"))
+				c.draw_rect(Rect2(last.round(),Vector2(2,1)),Color("fffbb2"))
 			if s.massed and s.volley>0 and s.phase>.11 and s.phase<.86:
 				for i in range(1,4):
 					var t: float=s.phase-i*.034
@@ -441,10 +461,36 @@ func draw(c: Node2D,sim,ink: bool):
 			var s:=signi(roundi(arrow.z))
 			var y:=arrow.y-88*t+220*t*t
 			_dart(c,arrow.x-s*(6+41*t),y,s*(.7+t*12),s,3)
-	draw_bursts(c,ink)
+	draw_bursts(c,ink,true)
 	if sim.boss: GuardianFX.paint(c,sim.boss,self,ink)
 
+func accent(c: Node2D,index: int,x: int,y: int,s: int,t: float,col: Color):
+	if t<0 or t>=1: return
+	if calm: col.a*=.56
+	col.a*=1.-smoothstep(.69,1.,t)
+	c.draw_texture_rect_region(ACCENTS,Rect2(x-40,y-65,s*80,80),Rect2(int(t*12.)*80,index*80,80,80),col)
+
 func ground(c: Node2D,sim):
+	# Turn the spent cloud into a backdrop, keeping the entire colour strip
+	# and its original emission, including every plume in stacked knockouts.
+	color_pass=true
+	for i in active:
+		var b:=pool[i]
+		if b.settle>1. or b.age<b.life*b.settle: continue
+		var progress:=b.age/b.life
+		_sprite(c,b.name,b.x,b.y,b.side,progress,b.weight*(1.-smoothstep(.7,1.,progress)))
+		if b.motif==1: accent(c,1,b.x,b.y+10,b.side,progress,Color(1.,1.,1.,b.weight))
+	for u in sim.units:
+		if u.hp<=0:
+			if R.heavy(u.kind): accent(c,6,roundi(u.draw_x),roundi(u.draw_y),u.side,u.phase,Color.WHITE)
+			continue
+		var k: int=u.kind
+		if u.fly_shift!=0 and u.hang>.4:
+			var down:=fposmod(clock*(1.75 if R.heavy(k) else 2.5)+u.id*.73,1.)
+			accent(c,5,roundi(u.draw_x),roundi(u.floor_y),u.side,down,Color(.64,.91,1.,.53))
+		elif u.state=="walk" and (R.heavy(k) or k in [R.BOAR,R.RAM,R.ENGINE]):
+			var footfall:=fposmod(u.travel*2.*R.WALK_HZ[k]/R.SPEED[k]+u.id*.75,1.)
+			accent(c,4,roundi(u.draw_x)-u.side*5,roundi(u.floor_y),u.side,footfall,Color.WHITE)
 	steam.rails(c,sim,clock)
 	if sim.boss: GuardianFX.ground(c,sim.boss)
 	for arrow in spent:
@@ -474,19 +520,20 @@ func ground(c: Node2D,sim):
 				var y:=roundi(p.y-absf(sin(t*PI))*(i%7+3))
 				c.draw_rect(Rect2(p.x,y,2,2),col)
 
-func draw_bursts(c: Node2D,ink: bool):
+func draw_bursts(c: Node2D,ink: bool,battle:=false):
 	color_pass=ink
 	# Resolve competing flashes in neighboring 16-pixel columns. Keep all
 	# hit frames, attack shapes and large finishers, scaling only their glare.
-	contacts.fill(0.0)
-	for i in active:
-		var b:=pool[i]
-		if b.age<0 or b.age>b.life*.68: continue
-		var column:=clampi(b.x>>4,0,30)+1
-		var gain:=.65 if b.name=="hit" else .44
-		contacts[column]+=gain
-		contacts[column-1]+=gain*.57
-		contacts[column+1]+=gain*.57
+	if ink:
+		contacts.fill(0.0)
+		for i in active:
+			var b:=pool[i]
+			if b.age<0 or b.age>b.life*.68: continue
+			var column:=clampi(b.x>>4,0,30)+1
+			var gain:=.65 if b.name=="hit" else .44
+			contacts[column]+=gain
+			contacts[column-1]+=gain*.57
+			contacts[column+1]+=gain*.57
 	for i in active:
 		var b:=pool[i]
 		if b.age<0: continue
@@ -495,9 +542,13 @@ func draw_bursts(c: Node2D,ink: bool):
 			if ink: GuardianFX.HighFx.feathers(c,b.x,b.y,t,b.side)
 			continue
 		var weight:=b.weight*(1-smoothstep(.7,1,t))
-		if b.name in ["hit","parry","cut","red","crack","claw","block","shell","zap"]:
+		if b.packed:
 			var density:=maxf(0,contacts[clampi(b.x>>4,0,30)+1]-.65)
 			weight/=1+minf(2.7,density*(.37 if ink else .94))
+		if ink and battle:
+			if b.motif>=0 and (b.motif!=1 or t<b.settle):
+				accent(c,b.motif,b.x,b.y+(10 if b.motif==1 else 0),b.side,t,Color(1.,1.,1.,weight))
+			if b.age>=b.life*b.settle: continue
 		if b.axis!=Vector2.ZERO:
 			# Snap at the mouth. Both colour and light use one basis and
 			# restore camera shake before drawing the next sprite.
@@ -513,3 +564,7 @@ func draw_bursts(c: Node2D,ink: bool):
 			c.draw_rect(q,Color("3d2b43"))
 			q.size.y=1
 			c.draw_rect(q,Color("e4b697"))
+			if p[4]>=3:
+				q.position.y+=1
+				q.size.x=1
+				c.draw_rect(q,Color("ad6252"))

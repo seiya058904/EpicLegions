@@ -3,13 +3,13 @@ extends RefCounted
 ## walking, aiming, damage and replay keep the original six simulation files.
 const R:=preload("res://game/roster.gd")
 const FLIGHT:=[R.HAWK,R.POST,R.BELL,R.KOI,R.WHALE,R.DRAGON,R.PHOENIX]
-const LEVELS:=[113,135,125,142,106,130]
+const LEVELS:=[106,136,120,143,97,126]
 const SHADE:=[Color("b5b8d9"),Color("c1c4e4"),Color("d4d5f0"),Color("e8e6fe"),Color("f6f2ff"),Color.WHITE]
 
 static func place(u):
 	var row: int=u.row
 	var k: int=u.kind
-	u.floor_shift=[-7,-5,-2,0,3,5][row]
+	u.floor_shift=[-15,-10,-6,-2,3,6][row]
 	if R.guardian(k):
 		u.floor_shift=0
 		u.order=270
@@ -19,7 +19,7 @@ static func place(u):
 		u.fly_shift=goal-(u.y+u.floor_shift-u.height)
 		u.order=roundi(goal)+65
 	elif R.heavy(k):
-		u.floor_shift=-8+row*.55
+		u.floor_shift=-13+row*.92
 		u.order=roundi(u.y+u.floor_shift)+4
 	else:
 		u.order=roundi(u.y+u.floor_shift)
@@ -39,7 +39,7 @@ static func tint(b,u) -> Color:
 # Ground and air troops can use the same x. Keep a rider in their current
 # opening until another figure actually covers it.
 const AIR_GAPS:=[0,-25,21,-50,-75,-100]
-const REAR_GAPS:=[0,-14,14,-28,-42,-56,-70]
+const REAR_GAPS:=[0,-17,17,-34,-51,-68,-85]
 const SMALL_GAPS:=[0,-4,4,-2,2]
 const SPAN:=480
 
@@ -54,7 +54,7 @@ static func spread(b):
 		var sky: bool=u.fly_shift!=0. and u.state!="egg"
 		var big:=R.heavy(u.kind)
 		var rear: bool=u.reach>=60
-		var width:=18 if big else (16 if sky else (14 if u.kind>=R.GONG else 10))
+		var width:=18 if big else (16 if sky else (15 if u.kind>=R.GONG else (13 if rear else 10)))
 		var height:=15 if big or sky else 9
 		var mid: int=roundi(u.floor_y+u.fly_shift*u.hang)-(20 if big or sky else 12)
 		var top:=clampi((mid-height-64)/5,0,29)

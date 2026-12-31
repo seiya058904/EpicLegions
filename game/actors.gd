@@ -169,19 +169,27 @@ func _frame(kind: int, state: String, phase: float, time: float) -> int:
 				if phase<.42: return 14+mini(3,int(4*(phase-load_time)/(.42-load_time)))
 				if phase<.485: return 27
 				return FOLLOW[1+mini(9,int(10*(phase-.485)/.515))]
-			if phase < 0.42:
-				return 22 + mini(4, int(phase * 5.0 / 0.42))
-			return 27 + mini(6, int((phase - 0.42) * 7.0 / 0.58))
+			# Long weapons settle into a held silhouette before the thrust.
+			# Heavy chambers hang on the impact longer than a light bow.
+			if phase < .42:
+				var load:=.32 if R.heavy(kind) or kind==R.ENGINE else .275
+				if phase<load: return 22+mini(3,int(phase*4./load))
+				return 26
+			var dwell:=.535 if R.heavy(kind) else .49
+			if phase<dwell: return 27
+			return 28+mini(5,int((phase-dwell)*6./(1.-dwell)))
 		"hit":
-			return 34 + mini(2, int(phase * 3.0))
+			return 34 if phase<.21 else (35 if phase<.61 else 36)
 		"block":
 			return 37 + mini(2, int(phase * 3.0))
 		"death":
-			return 40 + mini(4, int(phase * 5.0))
+			return 40 if phase<.12 else (41 if phase<.27 else (42 if phase<.51 else (43 if phase<.72 else 44)))
 		"victory":
-			return 45 + posmod(floori(time * 5.0), 3)
+			return [45,45,46,46,47,45][posmod(floori((time+kind*.037)*8.),6)]
 		_:
-			if R.guardian(kind): return posmod(floori(time*5),6)
+			if R.guardian(kind):
+				var cadence: float=[3.6,4.3,4.,7.5,4.7,5.3,3.8,6.2,4.6][kind-R.TURTLE]
+				return posmod(floori(time*cadence),6)
 			if R.soaring(kind): return posmod(floori(time*12),6)
 			if kind in [R.PHOENIX,R.MILL,R.BANNER,R.KOI,R.DANCE,R.PLATE,R.PARASOL]: return posmod(floori(time*7.5),6)
 			if kind in [R.DRAGON,R.CRAB,R.HARP,R.BELL,R.WHALE,R.HIVE,R.SAND,R.LION]: return posmod(floori(time*6),6)
@@ -189,4 +197,4 @@ func _frame(kind: int, state: String, phase: float, time: float) -> int:
 				return posmod(floori(time * 4.0), 6)
 			if fposmod(time, 3.2) > 3.09:
 				return 5
-			return posmod(floori(time * 4.0), 5)
+			return [0,0,1,2,3,4,4,3,2,1][posmod(floori(time*(5.5+float(kind%5)*.28)),10)]

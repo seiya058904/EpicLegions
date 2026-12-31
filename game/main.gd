@@ -556,9 +556,18 @@ func _army():
 				var dx:=posmod(int(world_time*62)+i*4,13)
 				draw_rect(Rect2(x-u.side*(dx+10),y-1-i*3,5-i,1),Color("ffedb6c9"))
 		var local:=lighting[idx]
+		# Keep a dark keyline under a pale backlight in night scenes. A real
+		# nearby strike still owns the stronger, directional rim.
+		var edge:=signi(roundi(local.x)-x)
+		var hue: Color=fx.lamps.colors[int(local.z)]
+		var amount:=local.y
+		if amount<.13 and (R.heavy(u.kind) or u.state=="cast" or u.state=="attack"):
+			edge=signi(Land.SUN_X[scenery]-x)
+			amount=.14+.09*Land.NIGHT[scenery]
+			hue=Land.AIR[scenery]
 		actors.paint(self,u.kind,u.side,x,y,u.state,u.phase,
 			world_time+.297*u.id,u.flash*(.28 if fx.calm else (.32 if fx.shadow>0 else .58)),
-			fx.lamps.colors[int(local.z)],local.y,signi(roundi(local.x)-x),poses[idx],
+			hue,amount,edge,poses[idx],
 			Battle.Stage.tint(sim,u),u.heat)
 		if R.heavy(u.kind) and not R.guardian(u.kind) and u.hp>0 and u.hp<u.max_hp and u.state!="egg":
 			var top:=maxi(63,y-51)
@@ -566,7 +575,9 @@ func _army():
 			draw_rect(Rect2(x-9,top+1,ceili(18.0*u.hp/u.max_hp),1),Color("77f9dc") if u.side>0 else Color("ff7356"))
 	fx.draw(self,sim,true)
 	for team in 2:
-		if land.collapse[team]>=0: Land.Fall.fragments(self,scenery,team,land.collapse[team])
+		if land.collapse[team]>=0:
+			Land.Fall.fragments(self,scenery,team,land.collapse[team])
+			if team==1: Land.Fall.capture(self,land.collapse[team],fx.calm)
 
 func _parade():
 	for j in 2:

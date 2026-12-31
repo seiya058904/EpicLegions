@@ -7,6 +7,8 @@ from pathlib import Path
 from math import sin, cos, pi
 import argparse
 from PIL import Image, ImageColor, ImageDraw
+from livery import costume
+NAMES=("guard","bow","boar","mage","priest","titan")
 
 ART = Path(__file__).resolve().parents[1] / "art" / "units"
 
@@ -306,6 +308,21 @@ def face(a,x,y,mood,wave,lean=0):
             a.stamp(x-9,y-13,HORN)
         else:
             a.stamp(x-8,y-10,WING)
+    if k==0:
+        # Brow band, cheek guard and clasp in the same coordinates as the visor.
+        a.stamp(x-6,y-7,'.gyg. gcbgh .hdh. ..h..')
+        a.line(x-1,y-6,x+5,y-6,'g')
+        a.p(x+2,y-6,'y')
+    elif k==1:
+        a.stamp(x-6,y-10,'.gg.. gyyg. .ghh. ..hg.')
+        a.line(x-5,y-6,x-4,y-4,'b')
+    elif k==2:
+        a.line(x-3,y-5,x+2,y-5,'g')
+        a.p(x-2,y-5,'y')
+    elif k==3:
+        a.stamp(x-4,y-9,'..y.. .yiy. ..g..')
+    elif k==4:
+        a.stamp(x-3,y-7,'.hgh. gcycg .hgh.')
     eyes(a,x+1 if k!=2 else x,y-3,mood)
 
 
@@ -326,12 +343,12 @@ def cape(a,x,y,wave,move,k):
 
 
 MOVES = (
-    ((0,-1),(-1,0),(-2,1),(-2,1),(-1,0),(3,-2),(4,-1),(4,0),(3,0),(2,0),(1,0),(0,0)),
+    ((0,0),(-1,1),(-2,1),(-3,2),(-2,1),(4,-2),(5,-1),(5,0),(3,1),(1,1),(0,0),(0,0)),
     ((0,0),(-1,0),(-1,0),(-1,1),(-1,1),(-3,-1),(-2,-1),(-1,0),(0,0),(0,0),(0,1),(0,0)),
     ((0,0),(-1,0),(-2,-1),(-2,-2),(-1,-2),(3,-1),(4,1),(3,1),(2,1),(1,0),(0,0),(0,0)),
     ((0,1),(-1,1),(-1,0),(-1,-1),(0,-2),(2,-3),(3,-2),(3,0),(2,1),(1,1),(0,0),(0,0)),
     ((0,1),(0,0),(-1,-1),(-1,-2),(0,-3),(1,-4),(1,-3),(1,-2),(0,-1),(0,1),(0,1),(0,0)),
-    ((-1,1),(-2,2),(-3,0),(-3,-3),(-2,-4),(2,-1),(4,4),(4,5),(4,4),(3,3),(2,2),(0,0))
+    ((-1,1),(-2,2),(-3,1),(-3,-3),(-2,-5),(2,-1),(4,5),(4,6),(4,5),(3,3),(2,2),(0,0))
 )
 # x, y and angle all change so the guard travels with the wrist.
 SWORD = ((6,-6,-65),(7,-9,-87),(6,-13,-111),(5,-15,-130),(5,-15,-124),
@@ -1002,6 +1019,8 @@ def titan(a,state,i):
     if a.enemy:
         a.stamp(hx+13,hy+1,HORN,mirror=True)
     a.stamp(hx,hy,STONE_HEAD)
+    a.stamp(hx+2,hy-1,"..#v... .#jvvj. jvjjjj. .j..j..")
+    a.stamp(x-17+lean,y-32-wave,"..#..#.. .jvjjvj. vvvjjjjj jj..j..j .j.....j")
     if a.enemy:
         a.stamp(hx-2,hy+1,HORN)
     if eyes_open:
@@ -1109,17 +1128,20 @@ def make_atlas():
             start_y = k*192+e*3*SIZES[k==5][1]
             for j,(name,i) in enumerate(FRAMES):
                 a = Pixels(e,k)
+                costume(a,NAMES[k],name,i)
                 (rider if k==2 else titan if k==5 else ordinary)(a,name,i)
                 assert not a.overflow, (k,e,name,i,a.overflow)
                 x,y = j%16*a.w,start_y+j//16*a.h
                 atlas.paste(a.im,(x,y))
                 atlas.paste((255,255,255,255),(x+1024,y,x+1024+a.w,y+a.h),a.im)
             a = Pixels(e,k,True)
+            costume(a,NAMES[k],"idle",0)
             portrait(a)
             atlas.paste(a.im,((2*k+e)*26,1368))
     for e in range(2):
         for j,(name,i) in enumerate(FRAMES[14:34]):
             a=Pixels(e,1)
+            costume(a,"bow",name,i)
             ordinary(a,name,i,True)
             assert not a.overflow,(e,name,i,a.overflow)
             slot=j+20*e
@@ -1142,6 +1164,7 @@ def proof():
             sample.paste(a.im,(px-32,py-a.base),a.im)
         for e in range(2):
             a = Pixels(e,k,True)
+            costume(a,NAMES[k],"idle",0)
             portrait(a)
             px = (28,79,132,185,236,302)[k]
             sample.paste(a.im,(px-26+e*26,218),a.im)

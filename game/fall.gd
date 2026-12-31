@@ -116,6 +116,41 @@ static func fragments(c: Node2D,stage: int,team: int,age: float):
 	# The largest piece stays visible above the plume, then lodges behind the army.
 	if age>=.28 and age<.91: keystone(c,stage,team,age)
 
+# A blue standard rises from the wreck only after the keystone settles.
+# The pole plants first, then the cloth unfurls in a wave from the hoist.
+static func capture(c: Node2D,age: float,calm: bool):
+	if age<.75: return
+	var t:=age-.75
+	var h:=roundi(66.*smoothstep(0.,.41,t))
+	var top:=163-h
+	if h<2: return
+	c.draw_rect(Rect2(429,top,3,h),Color("22172f"))
+	c.draw_rect(Rect2(430,top,1,h),GOLD)
+	var n:=roundi(28.*smoothstep(.28,.66,t))
+	for i in n:
+		var wave:=roundi(1.7*sin(i*.29-t*10.)+i*.04)
+		var x:=431+i
+		var y:=top+3+wave
+		var span:=17-maxi(0,i-19)
+		c.draw_rect(Rect2(x,y,1,span),Color("211734"))
+		c.draw_rect(Rect2(x,y+1,1,span-2),Color("1266c4") if i<15 else Color("22458c"))
+		c.draw_rect(Rect2(x,y+1,1,1),Color("71dcff"))
+		c.draw_rect(Rect2(x,y+span-2,1,1),GOLD)
+		var r:=absi(9-i)
+		if r<5: c.draw_rect(Rect2(x,y+4+r,1,9-r*2),Color("fff4b0"))
+	c.draw_rect(Rect2(428,top-2,5,4),GOLD)
+	c.draw_rect(Rect2(429,top-3,2,3),Color("fffddb"))
+	if calm: return
+	for i in 23:
+		var u:=t-.02*(i%7)
+		if u<=0: continue
+		var x:=430+roundi((i*37%153-90)*u)
+		var y:=137+roundi(115*u*u-(98+i*11%99)*u)
+		if y>=177: continue
+		c.draw_rect(Rect2(x,y,1+int(sin(u*22+i)>0),3),GOLD if i%3 else Color("84fbff"))
+
+const GOLD:=Color("ffb941")
+
 static func embers(c: Node2D,team: int,age: float):
 	if age<.51: return
 	var x:=40+400*team

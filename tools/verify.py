@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LOCAL = r'D:\tools\godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe'
 SUITE = {
     'band': ('tests/band.gd', r'Ensemble checks=\d+ errors=0'),
+    'plumes': ('tests/plumes.gd',r'Plume pixels=\d+ .* errors=0'),
     'siege': ('tests/siege.gd', r'Siege checks=\d+ errors=0'),
     'motion': ('tests/motion.gd', r'Motion checks=\d+ errors=0'),
     'lineup': ('tests/lineup.gd', 'Lineup errors=0'),
@@ -80,10 +81,10 @@ if __name__ == '__main__':
     opts = parser.parse_args()
     (ROOT/'build').mkdir(exist_ok=True)
     check_event_paths()
-    for name in ('units','landscape','coasts','railway','express','court','skyline','airmap','borders','keeps','fragments','chart','auxiliaries','tide','amber','grove','steam','sky','revel','guardians','high_magic','title','overture','heraldry','ordnance','bookmarks','band','score','rail_score','wind_score'):
+    for name in ('units','landscape','coasts','railway','express','court','skyline','airmap','borders','afterglow','keeps','fragments','chart','auxiliaries','tide','amber','grove','steam','sky','revel','guardians','high_magic','title','overture','heraldry','ordnance','bookmarks','band','score','rail_score','wind_score'):
         run('art-'+name,[sys.executable,'-B','tools/'+name+'.py','--check'],'.+')
     for name,(path,marker) in SUITE.items():
-        gpu = name in ('frames','input','plates','intro','skyline') or (name in ('company','parade','training','band','siege','motion','squad','tide','amber','grove','guardians','stars','skyguards','steam','court','revel','clouds','rail','voyage') and opts.render)
+        gpu = name in ('plumes','frames','input','plates','intro','skyline') or (name in ('company','parade','training','band','siege','motion','squad','tide','amber','grove','guardians','stars','skyguards','steam','court','revel','clouds','rail','voyage') and opts.render)
         if gpu and not opts.render: continue
         sizes = ['960x540','1366x768','1440x810'] if name=='input' else ['960x540']
         for size in sizes:
