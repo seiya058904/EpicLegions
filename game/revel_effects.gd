@@ -2,7 +2,7 @@ extends "res://game/strokes.gd"
 ## Small stage props ride in the portrait strip of the unit atlas. All positions
 ## snap to the same 480x270 grid as the characters, even inside the book.
 const R:=preload("res://game/roster.gd")
-const ART:=preload("res://art/units/revel.png")
+const ART:=preload("res://art/units/muster0.png")
 const INK:=Color("201632")
 const MILK:=Color("fffbe2")
 const GOLD:=Color("ffbf3d")
@@ -12,7 +12,7 @@ const TEA:=Color("3ad397")
 const PINK:=Color("ff8fa9")
 
 func icon(c: Node2D,p: Vector2,i: int):
-	c.draw_texture_rect_region(ART,Rect2(p.round()-Vector2(10,10),Vector2(20,20)),Rect2(320+20*i,ART.get_height()-20,20,20))
+	c.draw_texture_rect_region(ART,Rect2(p.round()-Vector2(10,10),Vector2(20,20)),Rect2(1344+20*i,preload("res://game/cells.gd").BASE+60,20,20))
 
 func event(f,e):
 	var x: float=e.draw_tx

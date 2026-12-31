@@ -97,10 +97,10 @@ func _star(c: Node2D,p: Vector2,r: int,col: Color):
 	c.draw_rect(Rect2(p.x-r+1,p.y,r*2-1,1),MILK)
 	c.draw_rect(Rect2(p.x,p.y-r+1,1,r*2-1),MILK)
 
-const STEAM:=preload("res://art/units/steam.png")
+const STEAM:=preload("res://art/units/muster0.png")
 
 func _puff(c: Node2D,p: Vector2,frame: int,s: int):
-	var src:=Rect2(320+frame*20+(80 if s<0 else 0),1872,20,20)
+	var src:=Rect2(1344+frame*20+(80 if s<0 else 0),preload("res://game/cells.gd").BASE+40,20,20)
 	c.draw_texture_rect_region(STEAM,Rect2(p-Vector2(10,10),Vector2(20,20)),src)
 
 func _jet(c: Node2D,a: Vector2,b: Vector2,t: float,quiet: bool,book:=false):

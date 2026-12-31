@@ -10,6 +10,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = r'D:\tools\godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe'
 SUITE = {
+    'packing': ('tests/packing.gd', 'Packing checks=11225 errors=0'),
     'band': ('tests/band.gd', r'Ensemble checks=\d+ errors=0'),
     'plumes': ('tests/plumes.gd',r'Plume pixels=\d+ .* errors=0'),
     'siege': ('tests/siege.gd', r'Siege checks=\d+ errors=0'),
@@ -82,6 +83,7 @@ if __name__ == '__main__':
     opts = parser.parse_args()
     (ROOT/'build').mkdir(exist_ok=True)
     check_event_paths()
+    run('pack',[opts.godot,'--headless','--path','.','--script','tools/pack.gd','--','--check'],'Packed cells=5608')
     for name in ('units','landscape','coasts','railway','express','court','skyline','airmap','borders','afterglow','keeps','fragments','chart','auxiliaries','tide','amber','grove','steam','sky','revel','guardians','high_magic','title','overture','heraldry','ordnance','bookmarks','band','score','rail_score','wind_score','soundscape'):
         run('art-'+name,[sys.executable,'-B','tools/'+name+'.py','--check'],'.+')
     for name,(path,marker) in SUITE.items():

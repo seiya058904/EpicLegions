@@ -134,7 +134,7 @@ func high_aim():
 		expect(seen_high.size()==20 and seen_high.keys().min()==48 and seen_high.keys().max()==67,"Incomplete bow bank")
 		for index in seen_high:
 			var rect: Rect2=g.actors._cell(R.BOW,side,index)
-			expect(rect.position.y>=1272 and rect.end.y<=1368 and rect.end.x<=1024,"Bad bow cell")
+			expect(rect.size.y==32 and rect.position.y>=0 and rect.end.y<=g.actors.Cells.BASE and rect.end.x<=2048 and rect.size.x>1,"Bad bow cell")
 		b=arena()
 		for j in 12:
 			u=place(b,R.BOW,side,240)

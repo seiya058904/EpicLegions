@@ -2,18 +2,12 @@ extends RefCounted
 ## Atlas coordinates are shared with tools/units.py.
 ## 48 base poses per side plus the archer’s two 20-frame high shots.
 
-const ATLAS: Texture2D = preload("res://art/units/legions.png")
-const GUARDIANS: Texture2D = preload("res://art/units/guardians.png")
+const ATLAS:=preload("res://art/units/muster0.png")
+const SECOND:=preload("res://art/units/muster1.png")
+const Cells:=preload("res://game/cells.gd")
 const G:=preload("res://game/guardians.gd")
 const HIGH:=G.High
 const DIAL:=preload("res://game/dial.gd")
-const REVEL: Texture2D = preload("res://art/units/revel.png")
-const SKY: Texture2D = preload("res://art/units/sky.png")
-const STEAM: Texture2D = preload("res://art/units/steam.png")
-const GROVE: Texture2D = preload("res://art/units/grove.png")
-const AMBER: Texture2D = preload("res://art/units/amber.png")
-const TIDE: Texture2D = preload("res://art/units/tide.png")
-const AUX: Texture2D = preload("res://art/units/auxiliaries.png")
 const R = preload("res://game/roster.gd")
 const WALK_HZ := R.WALK_HZ
 # Heavy fist and light weapon arcs have separate timing. Both cross the
@@ -27,24 +21,21 @@ func _local(kind: int) -> int:
 	return kind%6
 
 func _sheet(kind: int) -> Texture2D:
-	if kind<R.PIKE: return ATLAS
-	if kind<R.CRAB or kind==R.SPROUT: return AUX
-	if R.guardian(kind): return GUARDIANS
-	if kind>=R.GONG: return REVEL
-	if kind>=R.BANNER: return SKY
-	if kind>=R.LAYER: return STEAM
-	if kind>=R.FROG: return GROVE
-	if kind>=R.SCARAB: return AMBER
-	return TIDE
+	return ATLAS if kind<R.LAYER else SECOND
+
+func _address(kind: int,side: int,frame: int) -> int:
+	if kind==R.BOW and frame>=48:
+		return Cells.POS[58*96+frame-48+(20 if side<0 else 0)]
+	return Cells.POS[kind*96+frame+(48 if side<0 else 0)]
+
+func _region(kind: int,addr: int) -> Rect2:
+	return Rect2(addr&2047,Cells.ROWS[(addr>>11)&127],(addr>>24)+1,32 if kind<5 else 52)
 
 func _cell(kind: int,side: int,frame: int) -> Rect2:
-	if kind==R.BOW and frame>=48:
-		var slot:=frame-48+(20 if side<0 else 0)
-		return Rect2(slot%16*64,1272+(slot/16)*32,64,32)
-	var h := 32 if kind<5 else 52
-	var row := (frame >> 4) + (3 if side<0 else 0)
-	var band := kind*192 if kind<6 else _local(kind)*312
-	return Rect2((frame%16)*64,band+row*h,64,h)
+	return _region(kind,_address(kind,side,frame))
+
+func _offset(kind: int,side: int,frame: int) -> int:
+	return ((_address(kind,side,frame)>>18)&63)-32
 
 func resolve(u,time: float) -> int:
 	# Use travelled distance for gait. Walking in place through a slow spell
@@ -63,10 +54,11 @@ func resolve(u,time: float) -> int:
 	return frame+34 if u.kind==R.BOW and u.state=="attack" and u.raised else frame
 
 func shadow(canvas: Node2D,u,x: int,extent: float,opacity: float,frame: int):
-	var source:=_cell(u.kind,u.side,frame)
-	source.position.x+=1024
+	var addr:=_address(u.kind,u.side,frame)
+	var source:=_region(u.kind,addr)
+	source.position.x+=2048
 	var length := 12 if R.heavy(u.kind) else 8
-	var dest := Rect2(x-32+roundi(extent*.52),roundi(u.floor_y)-1,64,-length)
+	var dest := Rect2(x-32+((addr>>18)&63)+roundi(extent*.52),roundi(u.floor_y)-1,source.size.x,-length)
 	canvas.draw_texture_rect_region(_sheet(u.kind),dest,source,Color(.075,.043,.17,opacity))
 
 
@@ -85,13 +77,14 @@ func paint(canvas: Node2D, kind: int, side: int, x: float, y: float, state: Stri
 		phase: float, time: float, flash: float = 0.0, rim := Color.WHITE, amount:=0.0, edge:=0, frame: int=-1, tint:=Color.WHITE, heat:=0) -> void:
 	if frame<0: frame=_frame(kind,state,clampf(phase,0.0,1.0),time)
 	var tex := _sheet(kind)
-	var source := _cell(kind,side,frame)
-	var dest := Rect2(Vector2(roundi(x)-32,roundi(y)-source.size.y+4),source.size)
+	var addr:=_address(kind,side,frame)
+	var source:=_region(kind,addr)
+	var dest := Rect2(Vector2(roundi(x)-32+((addr>>18)&63),roundi(y)-source.size.y+4),source.size)
 	var alpha := 1.0 - smoothstep(0.68, 1.0, phase) if state == "death" else 1.0
 	if amount>.04:
 		rim.a=amount*alpha
 		var mask:=source
-		mask.position.x+=1024
+		mask.position.x+=2048
 		var behind:=dest
 		behind.position+=Vector2(edge,-1)
 		canvas.draw_texture_rect_region(tex,behind,mask,rim)
@@ -105,15 +98,15 @@ func paint(canvas: Node2D, kind: int, side: int, x: float, y: float, state: Stri
 			canvas.draw_rect(Rect2(px,py,2,h),Color("f22e39") if heat==3 else Color("ff993b"))
 			canvas.draw_rect(Rect2(px,py,2,1),Color("fff041"))
 	if flash > 0.01:
-		source.position.x += 1024
+		source.position.x += 2048
 		var light := Color(1.0, 0.97, 0.86, minf(0.86, flash * 0.9) * alpha)
 		canvas.draw_texture_rect_region(tex, dest, source, light)
 
 
 func portrait(canvas: Node2D, kind: int, side: int, x: int, y: int) -> void:
 	var index := _local(kind)*2+(1 if side<0 else 0)
-	var tex:=_sheet(kind)
-	canvas.draw_texture_rect_region(tex, Rect2(x-13,y-10,26,20),Rect2(index*26,tex.get_height()-20,26,20))
+	var bank:=kind/6 if kind<48 else (1 if kind==R.SPROUT else 8)
+	canvas.draw_texture_rect_region(ATLAS, Rect2(x-13,y-10,26,20),Rect2(index*26+(bank%2)*1024,Cells.BASE+(bank/2)*20,26,20))
 
 
 func _frame(kind: int, state: String, phase: float, time: float) -> int:

@@ -48,11 +48,12 @@ func coverage(u,index: int) -> PackedInt32Array:
 	var tex: Texture2D=g.actors._sheet(u.kind)
 	if not layers.has(tex): layers[tex]=tex.get_image()
 	var layer: Image=layers[tex]
+	var offset: int=g.actors._offset(u.kind,u.side,index)
 	var body:=PackedInt32Array()
 	for y in source.size.y:
-		for x in 64:
+		for x in source.size.x:
 			if layer.get_pixel(source.position.x+x,source.position.y+y).a>.15:
-				body.append((y-source.size.y+4)*480+x-32)
+				body.append((y-source.size.y+4)*480+x+offset)
 	pixels[id]=body
 	return body
 

@@ -2,7 +2,7 @@ extends "res://game/strokes.gd"
 ## Short signals with distinct forms. Reuse the portrait strip for projectiles,
 ## badges, blowing wool and the wings of the returning sunbird.
 const R:=preload("res://game/roster.gd")
-const ART:=preload("res://art/units/sky.png")
+const ART:=preload("res://art/units/muster0.png")
 const Court:=preload("res://game/sky.gd")
 const LIT:=Color("fff7c6")
 const GOLD:=Color("ffb62d")
@@ -13,7 +13,7 @@ const RUBY:=Color("d53249")
 const WINE:=Color("78213e")
 
 func icon(c: Node2D,p: Vector2,n: int,down:=false):
-	var src:=Rect2(320+n*20,ART.get_height()-20,20,20)
+	var src:=Rect2(320+n*20,preload("res://game/cells.gd").BASE+60,20,20)
 	c.draw_texture_rect_region(ART,Rect2(p.round()-Vector2(10,10),Vector2(20,-20 if down else 20)),src)
 
 func event(f,e):

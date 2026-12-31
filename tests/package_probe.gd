@@ -60,7 +60,7 @@ func frames():
 		for slot in slots:
 			var src:=Rect2i(game.actors._cell(k,1,slot))
 			var used: Rect2i=sheets[texture].get_region(src).get_used_rect()
-			var x: int=(90 if k==game.R.PIKE else 96)+(used.position.x-32)*f.x
+			var x: int=(90 if k==game.R.PIKE else 96)+(used.position.x+game.actors._offset(k,1,slot))*f.x
 			var y: int=84+f.y+(used.position.y-src.size.y+4)*f.x
 			var drift:=8 if k==game.R.HAWK and slot>5 else 0
 			check(x>=6 and x+used.size.x*f.x<=186 and y>=0 and y+used.size.y*f.x+drift<=102,
