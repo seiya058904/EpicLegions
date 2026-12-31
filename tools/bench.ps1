@@ -20,6 +20,7 @@ $options+=@('--','--legions-benchmark')
 if ($Duration -ne 'short') { $options+='--'+$Duration }
 $clock=[Diagnostics.Stopwatch]::StartNew()
 $app=Start-Process -FilePath $exe -ArgumentList $options -WindowStyle Hidden -PassThru
+Write-Output "QA PID $($app.Id), samples in $log.csv"
 $csv=[IO.StreamWriter]::new($log+'.csv',$false,[Text.UTF8Encoding]::new($false))
 $csv.AutoFlush=$true
 try {
