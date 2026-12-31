@@ -43,8 +43,8 @@ def play(page,folder,stages):
         while time.monotonic()-start<240:
             near,buff=sample()
             if near(110,116,'fff0c1') and near(371,128,'fff0c1'):
-                win=near(196,34,'273a78') and near(155,40,'273a78')
-                if win or near(196,34,'9a3046'):
+                win=near(165,34,'273a78') and near(155,40,'273a78')
+                if win or near(165,34,'9a3046'):
                     if not win or step%8==7:
                         (folder/f'stage-{step+1}-{attempts}.png').write_bytes(buff)
                     return win,index,round(time.monotonic()-start,2)

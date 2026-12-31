@@ -1,65 +1,73 @@
-# Epic Legions 2.0.0 · 史诗军团
+<p align="center">
+  <img src="docs/3.0/screens/title.png" alt="Epic Legions in the light of a solar eclipse" width="960">
+</p>
 
-Epic Legions is an offline Windows strategy game in Simplified Chinese. Tap a card to summon a soldier. Both armies move, attack, heal and lay siege automatically. The game has 48 recruits in eight companies, nine bosses and 48 campaign encounters across 32 native pixel-art battlefields.
+# Epic Legions · 史诗军团
 
-![A parade assaults the Sky Court](evidence/flagship/R28-R28-spread-revel-2674.png)
+**Raise a shield wall. Wait for the wind. Send in the phoenix.**
 
-## Play
+A single-player pixel strategy game in Simplified Chinese. You decide who joins the battle and when. Soldiers advance, target enemies, cast spells and pull down the opposing gate on their own. Every coin spent protecting a battered line delays the next heavy hitter.
 
-Unzip the Windows package and run `EpicLegions.exe`. Keep the accompanying `licenses` directory. Click the six cards or press 1–6 to deploy. Change pages with Q/E, Tab, the wheel or the arrow keys. F1–F8 select companies and F toggles your saved lineup. Space pauses, Esc returns and F11 toggles fullscreen.
+[Windows x64](https://github.com/seiya058904/EpicLegions/releases/download/v3.0.0/EpicLegions-3.0.0-Windows-x64.zip) · [Play in your browser](https://seiya058904.github.io/EpicLegions/) · [Gameplay film](https://github.com/seiya058904/EpicLegions/releases/download/v3.0.0/EpicLegions-3.0.0-Gameplay.mp4) · [中文游玩指南](docs/游玩说明.md) · [Checksums and source](https://github.com/seiya058904/EpicLegions/releases/tag/v3.0.0)
 
-The first eight victories open both the harder mainland campaigns and a route through the islands, railway stations and the Sky Court. Every new victory through the 46th unlocks another recruit. The roster, training and quick lineup are shared across campaigns.
+## From the mainland to the Sky Court
 
-The current save pair lives at `%APPDATA%\EpicLegions\legions2-0.sav` and `legions2-1.sav`. If neither generation is valid, the game attempts to import the original `legions0.sav` and `legions1.sav` without writing to them. Back up the folder with the game closed. Avoid simultaneous instances using one profile.
+| [![Campaign map and boss intelligence](docs/3.0/screens/map.png)](docs/3.0/screens/map.png) | [![The koi lantern in the company ledger](docs/3.0/screens/koi.png)](docs/3.0/screens/koi.png) |
+|:---:|:---:|
+| Scout each defence before choosing a squad | Train 48 recruits across eight companies |
+| [![Eclipse over the final fortress](docs/3.0/screens/volley-b.png)](docs/3.0/screens/volley-b.png) | [![The islands and an armed turtle](docs/3.0/screens/bloom.png)](docs/3.0/screens/bloom.png) |
+| Break the king’s guard between swings | Send cavalry clear of the rising springs |
+| [![An encounter at the galactic terminal](docs/3.0/screens/orbits.png)](docs/3.0/screens/orbits.png) | [![The parade on the Sky Court bridge](docs/3.0/screens/parade.png)](docs/3.0/screens/parade.png) |
+| Hold the line until the next train arrives | Time your flyers to ride the tailwind |
 
-[Player guide](docs/游玩说明.md) · [Development notes and evidence](docs/旗舰/迭代记录.md) · [Reference prompts](docs/旗舰/参考提示词.md) · [Third-party notices](licenses/README.md)
+Win the first eight encounters to open two routes. Return to tougher mainland sieges or sail to the islands and take the celestial railway. Six chapters cover **48 battles, 32 battlefields and nine bosses**. Your recruits, medals and favourite six travel with you. Aim for three stars by beating the local time target with at least 65% of your gate intact.
 
-## Run and export
+These are in-engine frames at the original **480 × 270** resolution. The game magnifies each pixel by a whole number. Black bars at some window sizes are intentional.
 
-Use Godot 4.7.2 with its matching Windows x86-64 export template. Open `project.godot` and press F5. The GL Compatibility renderer draws to a 480 × 270 viewport with integer scaling. The embedded Windows export runs without the editor.
+## Start a campaign
 
-From the project root in PowerShell, adjust the editor path as needed.
+Extract the entire Windows archive, keep the notices alongside the game and run `EpicLegions.exe`. No account or internet connection is needed on Windows. The unsigned x64 build uses the GL Compatibility renderer and needs OpenGL 3.3 support. To verify a download in PowerShell, compare `Get-FileHash .\EpicLegions-3.0.0-Windows-x64.zip` with the matching entry in [SHA256SUMS.txt](https://github.com/seiya058904/EpicLegions/releases/download/v3.0.0/SHA256SUMS.txt).
+
+Choose **踏上征途** to begin. Try a shield guard followed by an archer. Reinforce the front before saving up for a siege unit. A red bar on a card means you need more gold. An hourglass counts down until the next deployment.
+
+| Action | Controls |
+| --- | --- |
+| Deploy or choose a formation slot | Click a card or press **1–6** |
+| Change companies | **Q / E**, arrows, mouse wheel or **Tab / Shift+Tab** |
+| Jump to a company | **F1–F8** or click the company name in battle |
+| Toggle your saved squad | **F** after setting up a squad in camp |
+| Confirm, pause or go back | **Enter**, **Space**, **Esc** |
+| Toggle fullscreen | **F11** or the settings menu |
+
+Use the settings panel to adjust music, sound effects and camera shake with bright flashes. In a browser, click or tap to start the audio. Use the on-screen buttons if the browser reserves a key. A landscape display, WebGL 2 and local storage are recommended.
+
+### Keep your progress
+
+Close the game and back up **%APPDATA%\EpicLegions** before an upgrade. Windows alternates between `legions3-0.sav` and `legions3-1.sav`. If neither is valid, it looks for the 2.x pair and then the 1.x pair. Those earlier files are read-only migration sources. Avoid opening the same campaign in two windows. Browser data is separate, tied to the site and browser profile, and can be lost when site data is cleared. Pause and save before closing.
+
+## Build from source
+
+Open [project.godot](project.godot) in **Godot 4.7.2 Standard** and press **F5**. The art and score are included. For exports, install the matching Godot templates. Put the editor on your PATH as `godot`, or replace that command with the editor path. Run these commands in PowerShell from the repository root.
 
 ```powershell
-$godot = 'D:\tools\godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe'
-& $godot --headless --path . --import
-& $godot --path .
-New-Item -ItemType Directory -Force -Path build/EpicLegions | Out-Null
-& $godot --headless --path . --export-release "Windows Desktop" build/EpicLegions/EpicLegions.exe
-python -X utf8 -B tools/package.py win src hash
+godot --headless --path . --import
+New-Item -ItemType Directory -Force -Path build/EpicLegions,build/web | Out-Null
+godot --headless --path . --export-release "Windows Desktop" build/EpicLegions/EpicLegions.exe
+godot --headless --path . --export-release Web build/web/index.html
+python -X utf8 -B tools/package.py win src
 ```
 
-The optional packaging script uses Python 3.12 and the standard library. It writes to `交付/EpicLegions-2.0.0/`, checks ZIP integrity and compares each member with its input. The `--exe` argument can point at an export already in the versioned directory. Run the `hash` step after adding any accompanying local reports and media.
+Packaging uses Python 3.12 or later. Serve the single-threaded Web build over HTTP, for example with `python -m http.server 8060 --bind 127.0.0.1 --directory build/web`, then open [localhost:8060](http://127.0.0.1:8060/).
 
-## Verification
+### Reproduce the checks
 
-```powershell
-python -X utf8 -B tools/verify.py --godot $godot --render
-& $godot --headless --path . --script tests/lineup.gd -- 8
-& $godot --path . --audio-driver Dummy --max-fps 0 --resolution 960x540 --script tests/sight.gd
-& $godot --headless --path . --script tests/balance.gd --quit -- 5 mixed counter casual random rookie guard bow basic rush magic giant wait cycle max
-& $godot --headless --path . --script tests/balance.gd --quit -- 1 layout
-& $godot --headless --path . --script tests/balance.gd --quit -- 100 stress
-& ./tools/bench.ps1 -Size 1440x810 -Endurance
-```
+- [GitHub Actions](https://github.com/seiya058904/EpicLegions/actions/workflows/ci.yml) checks source membership, audio hashes, packed sprites, game rules and a fresh campaign, then builds Windows and Web. The tagged build supplies GitHub Pages.
+- Run `python -X utf8 -B tools/verify.py --godot godot --engine-only` after import for local engine checks. The optional `--render` suite opens real windows and covers three additional input sizes. Leaving off `--engine-only` also checks the art and sound generators with Pillow and NumPy.
+- On Windows, `./tools/bench.ps1 -Name capped` exercises a private test profile. Add `-Unlimited` for a throughput sample or `-Duration endurance` for the longer stress run. The default uses WASAPI.
+- The optional PixelFX rebuild uses Node.js 24.15.0 and `node tools/bake_fx.mjs PATH_TO_PIXELFX` with the [pinned MIT source](https://github.com/patch-gg/pixelfx/tree/a84159688af3ca37a4be05a0d422b94451b2e24e). Reimport after changing assets.
 
-The full suite verifies the source art, music, battle rules, saves, old checkpoints, game screens and physical input at three window sizes. The art checks use Python 3.12, Pillow 12.2.0, NumPy 2.4.4 and FFmpeg 9. The sight test compares sprite coverage before foreground effects. Its combat fingerprints apply to this ruleset and Godot build. Test scenes use isolated save names. The opt-in executable benchmark uses a separate profile, clicks the menus and then injects crowded formations. Its endurance run lasts about 270 seconds.
+## Credits and history
 
-## Demo
+Original game content is available for personal play and private builds under the [project terms](LICENSE). The game uses Godot, Fusion Pixel, PixelFX and sixteen CC0 recordings. See [third-party notices](licenses/README.md) and the [recording register](licenses/Freesound-verification.tsv).
 
-The recording script uses the actual scene with a separate endgame profile, fixed seeds and scripted summons. It skips to selected moments by advancing ordinary battle ticks. A preview writes stills under `build/review`. Recording uses the installed FFmpeg executable to encode native RGBA frames at an integer 4× scale. Godot Movie Maker provides the simultaneous stereo mix. Run these commands only to regenerate the capture.
-
-```powershell
-$encoder = (Get-Command ffmpeg).Source
-& $godot --path . --resolution 480x270 --fixed-fps 60 --max-fps 0 --audio-driver Dummy --script tests/movie.gd -- --preview
-& $godot --path . --resolution 480x270 --fixed-fps 60 --max-fps 0 --write-movie build/v2-recording.avi --script tests/movie.gd -- --encoder $encoder
-& $encoder -n -i build/v2-color.mp4 -i build/v2-recording.avi -map 0:v:0 -map 1:a:0 -c:v copy -af "afade=t=in:d=0.08,afade=t=out:st=69.4:d=0.88" -shortest -c:a aac -b:a 256k -ar 48000 -movflags +faststart build/EpicLegions.mp4
-```
-
-## Assets and sources
-
-The supplied assets are ready for import. Rebuilding the art or music is optional. Original character, stage and interface atlases have individual generators in `tools`. The score includes 14 compositions, with synchronized stems for selected battlefields. External samples and licenses are documented separately.
-
-The optional FX rebuild uses Node.js 24.15.0. Run `node tools/bake_fx.mjs PATH_TO_PIXELFX` against the [pinned MIT tree](https://github.com/patch-gg/pixelfx/tree/a84159688af3ca37a4be05a0d422b94451b2e24e). The tool reads the upstream checkout and writes paired color and emission sheets and timing data. Reimport after changing assets. Design boards, tests, evidence, tooling and documents are excluded from the executable.
-
-Historical 1.0.0 notes cover the [battle design](docs/平衡.md), [actors](docs/角色.md), [landscape](docs/场景.md), [early boards](docs/concepts/README.md) and [research](docs/研究与复用.md). The current game rules are in [the roster](game/roster.gd), [the simulation](game/battle.gd) and [the player profile](game/profile.gd).
+[Rules](game/battle.gd) · [Roster](game/roster.gd) · [Save format](game/profile.gd) · [2.0 development journal](docs/旗舰/迭代记录.md) · [2.0 reference studies](docs/旗舰/参考提示词.md) · [First-edition art studies](docs/concepts/README.md)
