@@ -26,7 +26,7 @@ var saved:=0
 var longest:=0
 var subject:=""
 var high_draws:=0
-var slow_count:=0
+var incidents:=PackedStringArray()
 var scenes:={}
 var intervals:=0
 var bad_frames:=0
@@ -58,13 +58,12 @@ func trace(now: int):
 	# the frame limiter / OS gap and then the current simulation. A long gap
 	# can include a driver wait or scheduling delay. It isn't proof of either.
 	if delta>25000:
-		if slow_count<6 or delta>longest:
-			print("QA hitch at=",now/1000,"ms duration_us=",delta," phase=",phase," scene=",subject,
-				" qa=",qa_end-last_usec," world=",ink_end-qa_end," ui_lights=",paint_end-ink_end,
+		if incidents.size()<12 or delta>longest:
+			incidents.append(str("QA hitch at=",now/1000,"ms duration_us=",delta," phase=",phase," scene=",subject,
+				" qa=",qa_end-last_usec," before_draw=",ink_end-qa_end," canvas=",paint_end-ink_end,
 				" render=",post_end-paint_end," gap=",g.step_start-post_end," step=",now-g.step_start,
 				" incl_save=",checkpoint_us," units=",g.sim.units.size()," effects=",g.fx.active,
-				" canvas_compiles=",RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_CANVAS))
-		slow_count+=1
+				" canvas_compiles=",RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_CANVAS)))
 		longest=maxi(longest,delta)
 	checkpoint_us=0
 	slowest=maxi(slowest,now-g.step_start)
@@ -109,7 +108,10 @@ func report():
 	peak=0
 	peaks=0
 	slowest=0
-	slow_count=0
+	# Console IO can itself stall. Drain messages only at reporting boundaries.
+	if not incidents.is_empty():
+		print("\n".join(incidents))
+		incidents.clear()
 	high_draws=0
 	peak_lights=0
 	frames.clear()

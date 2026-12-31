@@ -10,14 +10,17 @@ const DT:=1./60.
 # Label, route, stage, seed, order cycle, first visible tick, duration.
 const REEL:=[
 	["orders",0,0,3,"01031501430121",0,234],
-	["ember",0,6,14,"01031501430121",1190,336],
+	["ember",0,6,14,"01031501430121",1190,294],
 	["volley",2,7,1,"0101101",1872,318],
-	["sails",3,7,7,"018076A9011B",1170,342],
+	["sails",3,7,7,"018076A9011B",1170,282],
+	["tide",3,4,11,"CDCECFCDCGCH",1640,246],
+	["sun",3,3,6,"IJIJKILIMN",1512,246],
+	["bloom",4,1,7,"OPOQOROSOT",1460,252],
 	["train",4,7,9,"UVUWUXUYUZ",629,300],
 	["orbits",4,7,9,"UVUWUXUYUZ",1452,321],
-	["belfry",5,5,3,"01k01h1",1452,300],
+	["belfry",5,5,3,"01k01h1",1452,270],
 	["wings",5,7,4,"abacadaeaf",2018,330],
-	["parade",5,7,4,"ghijgkl",1453,336],
+	["parade",5,7,4,"ghijgkl",1453,300],
 	["siege",5,7,4,"ghijgkl",2820,588]]
 var g
 var cursor:=0
@@ -27,6 +30,29 @@ var stills:={}
 var pipe:={}
 var failed:=false
 var preview:=false
+var monitor:=false
+var mix:=AudioEffectCapture.new()
+var track: FileAccess
+var samples:=0
+var printed:=0
+var max_queue:=0
+const AUDIO="res://build/v3/reel.f32"
+
+# The movie uses the game's master bus, never a recording device. The normal
+# mixer is the clock. Consume exactly one 60 Hz block for each presented image.
+func audio_frame():
+	if not monitor or failed or frame<=printed: return
+	var deadline:=Time.get_ticks_msec()+2000
+	while mix.get_frames_available()<samples and Time.get_ticks_msec()<deadline:
+		OS.delay_usec(500)
+	var queued:=mix.get_frames_available()
+	if queued<samples:
+		fail("Audio stream stopped")
+		return
+	max_queue=maxi(max_queue,queued)
+	track.store_buffer(mix.get_buffer(samples).to_byte_array())
+	if track.get_error()!=OK: fail("Mix write failed")
+	printed+=1
 
 func _initialize():
 	call_deferred("film")
@@ -36,6 +62,7 @@ func fail(msg: String):
 	push_error(msg)
 
 func capture():
+	if frame==0: return
 	if preview and not stills.has(frame): return
 	if failed: return
 	var image:=root.get_texture().get_image()
@@ -43,7 +70,7 @@ func capture():
 		fail("Wrong capture scale")
 		return
 	if preview:
-		if image.save_png("res://build/review/v2-"+stills[frame]+".png")!=OK: fail("Preview not written")
+		if image.save_png("res://build/review/v3-"+stills[frame]+".png")!=OK: fail("Preview not written")
 	elif not pipe.is_empty():
 		image.convert(Image.FORMAT_RGBA8)
 		pipe.stdio.store_buffer(image.get_data())
@@ -65,6 +92,7 @@ func press(key: String):
 
 func tag(name: String,ticks: int):
 	label=name
+	if monitor: mix.clear_buffer()
 	print("CUT ",label," start=",frame," duration=",ticks," screen=",g.screen," time=",g.ticks)
 	stills[frame+ticks/2]=label
 	if ticks>=300: stills[frame+ticks-58]=label+"-b"
@@ -74,6 +102,7 @@ func hold(name: String,ticks: int):
 	for i in ticks:
 		g._process(DT)
 		frame+=1
+		audio_frame()
 		await process_frame
 
 func act(pattern: String,show: bool):
@@ -122,22 +151,40 @@ func battle(spec: Array):
 		if g.screen=="fight": act(pattern,true)
 		g._process(DT)
 		frame+=1
+		audio_frame()
 		await process_frame
 	print("END CUT ",label," ticks=",g.ticks," orders=",g.orders.size()," result=",g.sim.result)
 
 func film():
 	var args:=OS.get_cmdline_user_args()
 	preview=args.has("--preview")
+	monitor=args.has("--soundtrack")
 	if preview: DirAccess.make_dir_recursive_absolute("res://build/review")
+	elif monitor:
+		if AudioServer.get_driver_name()!="WASAPI" or int(AudioServer.get_mix_rate())!=48000:
+			fail("Use a 48 kHz WASAPI endpoint")
+			quit(1)
+			return
+		samples=800
+		mix.buffer_length=1.
+		AudioServer.add_bus_effect(0,mix)
+		track=FileAccess.open(AUDIO,FileAccess.WRITE)
+		if not track:
+			fail("Could not open measurement file")
+			quit(1)
+			return
 	elif args.has("--encoder"):
 		# Avoid a second generation of lossy compression. Pass native RGBA
-		# directly to the encoder. MovieWriter supplies the synchronous audio.
+		# directly to the encoder along with the sample-locked master bus.
 		var ffmpeg:=args[args.find("--encoder")+1]
-		var target:=ProjectSettings.globalize_path("res://build/v2-color.mp4")
+		var target:=args[args.find("--encoder")+2]
+		var sound:=ProjectSettings.globalize_path(AUDIO)
 		var options:=PackedStringArray(["-nostdin","-hide_banner","-loglevel","error","-y",
 			"-f","rawvideo","-pix_fmt","rgba","-video_size","480x270","-framerate","60","-i","pipe:0",
-			"-an","-vf","scale=1920:1080:flags=neighbor:out_color_matrix=bt709,format=yuv420p",
-			"-c:v","libx264","-threads","6","-preset","fast","-tune","animation","-crf","13",
+			"-f","f32le","-ar","48000","-ac","2","-i",sound,
+			"-c:a","aac","-b:a","256k","-af","afade=t=in:d=0.16,areverse,afade=t=in:d=0.72,areverse",
+			"-movflags","+faststart","-vf","scale=1920:1080:flags=neighbor:out_color_matrix=bt709,format=yuv420p",
+			"-c:v","libx264","-threads","6","-preset","medium","-tune","animation","-crf","12",
 			"-colorspace","bt709","-color_trc","bt709","-color_primaries","bt709",target])
 		pipe=OS.execute_with_pipe(ffmpeg,options,true)
 		if pipe.is_empty():
@@ -159,24 +206,35 @@ func film():
 	root.add_child(g)
 	g.set_process(false)
 	g.pointer=Vector2(-1,-1)
-	await hold("title",210)
+	await hold("title",180)
 	g.selected=R.DRAGON
 	press("camp")
-	await hold("dragon",158)
+	await hold("dragon",140)
 	g._jump_page(7)
 	await hold("lantern",126)
 	press("pick_46")
-	await hold("koi",112)
+	await hold("koi",94)
+	press("arrange")
+	await hold("draft",53)
+	press("place_4")
+	await hold("swap",75)
+	press("cancel")
+	await hold("atlas",10)
 	press("map")
-	await hold("map",78)
+	await hold("map",96)
 	press("tier_5")
-	await hold("clouds",129)
+	await hold("clouds",120)
 	for spec in REEL:
 		if failed: break
 		await battle(spec)
 	if g.sim.result!=1 or g.screen!="result" or g.profile.failed:
 		fail("No valid victory on camera")
 	g.sound.stop()
+	if monitor:
+		print("Mix frames=",printed," queued_max=",max_queue," discarded=",mix.get_discarded_frames()," bytes=",track.get_length())
+		if printed!=frame or mix.get_discarded_frames()>0 or track.get_length()!=frame*800*8: fail("Audio cadence mismatch")
+		track.close()
+		AudioServer.remove_bus_effect(0,AudioServer.get_bus_effect_count(0)-1)
 	if preview or not pipe.is_empty(): RenderingServer.frame_post_draw.disconnect(capture)
 	if not pipe.is_empty():
 		pipe.stdio.close()
@@ -186,7 +244,7 @@ func film():
 	# The Dummy driver drains voices in wall time even when the preview
 	# renders 60 ticks in a fraction of a second. Let its mixer finish.
 	for i in 16:
-		if not OS.get_cmdline_args().has("--write-movie"): OS.delay_msec(14)
+		OS.delay_msec(14)
 		await process_frame
 	g.free()
 	await process_frame
