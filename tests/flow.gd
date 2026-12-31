@@ -58,8 +58,7 @@ func mount():
 	await redraw()
 
 func remount():
-	g.sound.stop()
-	await create_timer(.12).timeout
+	await g.sound.drain(self)
 	g.queue_free()
 	await process_frame
 	await mount()
@@ -178,7 +177,6 @@ func run():
 	await click("start")
 	expect(g.sim.unlocked==g.R.unlocks(24) and g.profile.stage==0 and g.profile.tier==0,"replay")
 	print("FLOW checks=",checks," failures=",problems," profile=",base)
-	g.sound.stop()
-	await create_timer(.16).timeout
+	await g.sound.drain(self)
 	quit(1 if problems else 0)
 

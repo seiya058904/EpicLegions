@@ -90,7 +90,6 @@ func run():
 		plate=i
 		lineup.queue_redraw()
 		await snap("actors%02d"%i)
-	g.sound.stop()
-	await create_timer(.2).timeout
+	await g.sound.drain(self)
 	print("FOLIO 32 scenes, 58 actors. Errors=",faults)
 	quit(int(faults>0))

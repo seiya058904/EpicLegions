@@ -221,8 +221,7 @@ func _process(_dt):
 				failed=true
 			phase="exit"
 			print("QA end ",Time.get_ticks_msec()," ms, items=",g.get_child_count()," total_frames=",intervals," late_frames=",bad_frames," longest_hitch_us=",longest," failed=",failed)
-			g.sound.stop()
 			g.set_process(false)
-			await get_tree().create_timer(.2).timeout
+			await g.sound.drain(get_tree())
 			get_tree().quit(1 if failed else 0)
 	qa_end=Time.get_ticks_usec()

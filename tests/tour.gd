@@ -120,8 +120,7 @@ func run():
 			record.flush()
 		expect(g.profile.unlocked()==48,"Lost cards at the end")
 		print("Tour ",sample," complete, total battles=",battles," stars=",total_stars," seals=",g.profile.seals)
-		g.sound.stop()
-		await create_timer(.12).timeout
+		await g.sound.drain(self)
 		g.queue_free()
 		await process_frame
 	record.close()

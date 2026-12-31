@@ -176,8 +176,7 @@ func state():
 	return JSON.stringify(items)
 
 func leave():
-	g.sound.stop()
-	await create_timer(.18).timeout
+	await g.sound.drain(self)
 	g.free()
 	await process_frame
 

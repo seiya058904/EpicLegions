@@ -56,8 +56,7 @@ func run():
 	g.activate("start")
 	check(not g.sim.classic and g.sim.unlocked==9,"Next battle should unlock new troops")
 	await create_timer(.1).timeout
-	g.sound.stop()
-	await create_timer(.18).timeout
+	await g.sound.drain(self)
 	g.free()
 	await process_frame
 	print("Legacy checks failures=",failures)

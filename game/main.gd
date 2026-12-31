@@ -56,6 +56,7 @@ var announce := 0.0
 var herald := 0
 var scenery := 0
 var exit_warning:=0.
+var exiting:=false
 var gate_hp := [1.0,1.0]
 
 func _ready():
@@ -517,22 +518,21 @@ func activate(action: String):
 			else: _exit_game()
 
 func _exit_game():
+	if exiting: return
 	_checkpoint()
 	if profile.failed and exit_warning<=t:
 		exit_warning=t+6.
 		if screen=="fight" and sim.result==0: switch_to("pause")
 		_refresh()
 		return
+	exiting=true
 	set_process(false)
 	set_process_input(false)
-	# Let pending starts reach the mixer before sending their stops.
-	await get_tree().process_frame
-	sound.stop()
-	await get_tree().create_timer(.1).timeout
+	await sound.drain(get_tree())
 	get_tree().quit()
 
 func _notification(what):
-	if not is_node_ready(): return
+	if not is_node_ready() or exiting: return
 	if what==NOTIFICATION_WM_CLOSE_REQUEST:
 		_exit_game()
 	elif what==NOTIFICATION_APPLICATION_FOCUS_OUT and screen=="fight" and not test_mode and sim.result==0:

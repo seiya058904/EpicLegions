@@ -189,6 +189,5 @@ func run():
 	if area.x==960: frames()
 	await browse()
 	print("Physical input ",area," x",factor," bars=",margin," buttons=",probes," issues=",issues)
-	game.sound.stop()
-	await create_timer(.18).timeout
+	await game.sound.drain(self)
 	quit(int(issues>0))

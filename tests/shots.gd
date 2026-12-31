@@ -131,7 +131,6 @@ func run():
 				await snap("titan")
 				await click("map")
 				await snap("elite")
-	g.sound.stop()
-	await create_timer(.16).timeout
+	await g.sound.drain(self)
 	print("Capture failures=",failures)
 	quit(1 if failures else 0)

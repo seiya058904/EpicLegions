@@ -12,6 +12,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = r'D:\tools\godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe'
 SUITE = {
+    'fast-exit': ('tests/fast_exit.gd', 'Close requests=2 checkpoints=1 orders=1 driver='),
     'scouts': ('tests/scouts.gd',r'Scouting stages=48 .* errors=0'),
     'packing': ('tests/packing.gd', 'Packing checks=11225 errors=0'),
     'band': ('tests/band.gd', r'Ensemble checks=\d+ errors=0'),

@@ -139,6 +139,17 @@ func stop():
 	air.stop()
 	callout.stop()
 
+func drain(tree: SceneTree):
+	# A single frame may have queued multiple crossfades. The final dt may
+	# already exceed a timer's duration. Give the audio thread real time to
+	# retire the playbacks, even in accelerated tests and under heavy load.
+	await tree.process_frame
+	stop()
+	var until:=Time.get_ticks_msec()+180
+	await tree.process_frame
+	while Time.get_ticks_msec()<until:
+		await tree.create_timer(.02,true,false,true).timeout
+
 func settings(song: bool,sounds: bool,song_level:=5,sfx_level:=5):
 	var change: float=LEVEL[sfx_level]-sound_db
 	song_db=LEVEL[song_level]
