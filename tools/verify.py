@@ -82,7 +82,7 @@ if __name__ == '__main__':
     opts = parser.parse_args()
     (ROOT/'build').mkdir(exist_ok=True)
     check_event_paths()
-    for name in ('units','landscape','coasts','railway','express','court','skyline','airmap','borders','afterglow','keeps','fragments','chart','auxiliaries','tide','amber','grove','steam','sky','revel','guardians','high_magic','title','overture','heraldry','ordnance','bookmarks','band','score','rail_score','wind_score'):
+    for name in ('units','landscape','coasts','railway','express','court','skyline','airmap','borders','afterglow','keeps','fragments','chart','auxiliaries','tide','amber','grove','steam','sky','revel','guardians','high_magic','title','overture','heraldry','ordnance','bookmarks','band','score','rail_score','wind_score','soundscape'):
         run('art-'+name,[sys.executable,'-B','tools/'+name+'.py','--check'],'.+')
     for name,(path,marker) in SUITE.items():
         gpu = name in ('plumes','frames','input','plates','intro','skyline') or (name in ('company','parade','training','band','siege','motion','squad','tide','amber','grove','guardians','stars','skyguards','steam','court','revel','clouds','rail','voyage') and opts.render)

@@ -227,6 +227,9 @@ func run():
 	expect(Music.MAPS.size()==g.Land.FIELDS.size(),"Missing regional arrangement")
 	for k in Music.MAPS.size():
 		s.field(k)
+		expect(s.air.stream==s.clips[Music.AIR[k]] and s.air.stream.loop,"Regional ambience")
+		s.cadence()
+		expect(absf(s.callout.pitch_scale-pow(2.,(Music.TONIC[s.title]-62)/12.))<.001,"Fanfare tonic")
 		var windy:=k>=24
 		expect(s.title==Music.MAPS[k] and Music.NAMES.has(s.title) and s.drums!=null and s.drums.stream_count==(3 if windy else 2),"Missing synchronized score")
 		var a=s.drums.get_sync_stream(0)
@@ -267,7 +270,7 @@ func run():
 	await press("sound")
 	await press("motion")
 	await press("full")
-	expect(not s.air.playing and not s.music.playing and not s.previous.playing,"Mute left sound playing")
+	expect(not s.air.playing and not s.callout.playing and not s.music.playing and not s.previous.playing,"Mute left sound playing")
 	await icons()
 	await record("silent")
 	await press("close")

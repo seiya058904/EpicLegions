@@ -56,9 +56,9 @@ def voice(kind,note,d):
         wave=(a-np.roll(a,1))*.27*np.exp(-65*t)
     return wave*env
 
-def save(name,a,loop=True):
+def save(name,a,loop=True,peak=.84):
     a=np.tanh(a)
-    a=a/max(.06,np.max(np.abs(a)))*.84
+    a=a/max(.06,np.max(np.abs(a)))*peak
     data=(a*32767).astype('<i2')
     if loop:
         subprocess.run(['ffmpeg','-loglevel','error','-y','-f','s16le','-ar',str(SR),'-ac','2','-i','pipe:0',

@@ -144,6 +144,7 @@ func _tick():
 		if finish_time==0:
 			index_open=false
 			reward=profile.finish(sim.result==1,gate_hp[0],sim.kills,ceili(sim.elapsed))
+		if finish_time<.75 and finish_time+STEP>=.75 and sim.result==1: sound.cadence()
 		finish_time+=STEP
 		if finish_time>=1.93 and screen=="fight":
 			sound.play("victory" if sim.result==1 else "loss",-5,.15,1,0)
@@ -486,6 +487,8 @@ func _exit_game():
 		return
 	set_process(false)
 	set_process_input(false)
+	# Let pending starts reach the mixer before sending their stops.
+	await get_tree().process_frame
 	sound.stop()
 	await get_tree().create_timer(.1).timeout
 	get_tree().quit()

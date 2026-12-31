@@ -29,6 +29,15 @@ const TEMPO:={"banner":.213,"march":.176,"eclipse":.191,"sails":.177,"mist":.213
 	"local":.186,"letters":.219,"orbit":.207,
 	"zephyr":.167,"gambit":.191,"silk":.198,"belfry":.232,"regalia":.181}
 
+# The horn pickup follows the tonic of the current score, including the title.
+const TONIC:={"banner":62,"march":60,"eclipse":62,"mist":64,"sails":62,"clock":57,
+	"local":62,"letters":59,"orbit":57,"zephyr":62,"gambit":60,"silk":62,"belfry":57,"regalia":58}
+const AIR:=[
+	"wind","wind","wind","rain","heights","wind","furnace","furnace",
+	"surf","surf","wind","wind","rain","surf","surf","heights",
+	"turbines","surf","rain","turbines","heights","furnace","surf","turbines",
+	"heights","wind","heights","wind","heights","rain","furnace","heights"]
+var callout: AudioStreamPlayer
 var air: AudioStreamPlayer
 var clips := {}
 var next := {}
@@ -40,7 +49,7 @@ var duck := 0.0
 
 func _init(host: Node):
 	rng.seed = 1919
-	for name in ["banner","wind","surf"]:
+	for name in ["banner","wind","surf","rain","heights","furnace","turbines"]:
 		var stream: AudioStreamOggVorbis = load("res://audio/" + name + ".ogg")
 		stream.loop = true
 		clips[name] = stream
@@ -57,10 +66,12 @@ func _init(host: Node):
 		clips[name]=pair
 	for name in ["swing-1","swing-2","swing-3","hit-1","earth-1","bigboom-1","explode-1","fire-1","fire-2","roar-1","ice-1","land-1","portal-3","zap-1","card-1","jump-1"]:
 		clips[name] = load("res://audio/" + name + ".mp3")
-	for name in ["confirm","locked","buy","victory","loss","heal","coin","bow","clang","bugle","page","toll","whistle","ticket"]:
+	for name in ["confirm","locked","buy","victory","loss","heal","coin","bow","clang","bugle","page","toll","whistle","ticket","fanfare","buckler","crackle","timbers","wings","muster"]:
 		clips[name] = load("res://audio/" + name + ".wav")
 	music = _add(host)
 	previous = _add(host)
+	callout = _add(host)
+	callout.stream=clips.fanfare
 	air = _add(host)
 	air.stream = clips.wind
 	air.volume_db = -28
@@ -86,10 +97,17 @@ func _beat_reset():
 
 func field(stage: int):
 	track(MAPS[stage])
-	ambience(stage in [8,9,13,14,17,22])
+	ambience(AIR[stage])
 
-func ambience(coast: bool):
-	var stream: AudioStream=clips.surf if coast else clips.wind
+func cadence():
+	if not music_on: return
+	callout.volume_db=-14.5+song_db
+	callout.pitch_scale=pow(2.,(TONIC[title]-62)/12.)
+	callout.play()
+	duck=maxf(duck,.85)
+
+func ambience(name: String):
+	var stream: AudioStream=clips[name]
 	if air.stream==stream: return
 	air.stream=stream
 	air.volume_db=-28+sound_db if sfx_on else -80
@@ -99,7 +117,8 @@ func track(name: String):
 	title=name
 	tension=0.
 	lifted=false
-	if name=="banner": ambience(false)
+	if name=="banner": ambience("wind")
+	callout.stop()
 	if music.stream==clips[name] and music.playing: return
 	_beat_reset()
 	previous.stop()
@@ -118,6 +137,7 @@ func stop():
 	music.stop()
 	previous.stop()
 	air.stop()
+	callout.stop()
 
 func settings(song: bool,sounds: bool,song_level:=5,sfx_level:=5):
 	var change: float=LEVEL[sfx_level]-sound_db
@@ -125,7 +145,9 @@ func settings(song: bool,sounds: bool,song_level:=5,sfx_level:=5):
 	sound_db=LEVEL[sfx_level]
 	music_on=song
 	sfx_on=sounds
+	callout.volume_db=-14.5+song_db
 	if not song:
+		callout.stop()
 		music.stop()
 		previous.stop()
 		music.volume_db=-80
@@ -159,6 +181,8 @@ func tick(dt: float,quiet: bool):
 	if previous.playing:
 		previous.volume_db-=dt*93
 		if previous.volume_db< -51: previous.stop()
+	if sfx_on:
+		air.volume_db=move_toward(air.volume_db,(-33. if quiet else -26.5)+sound_db,dt*14.)
 	var goal:=(-17.0 if quiet or duck>0 else -11.5)+song_db
 	music.volume_db=move_toward(music.volume_db,goal if music_on else -80.0,dt*55)
 	if drums and music_on:
@@ -198,6 +222,8 @@ func play(name: String, db: float = -10, gap: float = 0.08, pitch: float = 1.0, 
 
 func event(e: Dictionary):
 	match e.type:
+		"wave":
+			if e.kind>1: play("muster",-19,.83,.94 if R.heavy(e.kind) else 1.14,.03)
 		"breeze":
 			play("heal",-15,.43,1.4,.01)
 			play("swing-3",-16,.4,.77,.01)
@@ -245,6 +271,7 @@ func event(e: Dictionary):
 			play("heal",-10,.56,1.18)
 			play("roar-1",-12,.54,1.32)
 		"spawn":
+			if R.airborne(e.kind): play("wings",-16,.33,.75 if R.heavy(e.kind) else 1.19)
 			if R.guardian(e.kind): play("bugle",-10,2.,.93 if e.kind==R.KING else 1.,.0)
 			elif R.heavy(e.kind): play("roar-1",-8,1.4,.89 if e.kind==R.TITAN else 1.18)
 			elif e.kind==R.SPROUT: play("portal-3",-16,.22,1.35)
@@ -349,11 +376,17 @@ func event(e: Dictionary):
 		"death":
 			if e.kind == 5: play("earth-1",-7,.46,.71)
 		"hit": play("hit-1",-15,.09,1.05,.16)
-		"block": play("clang",-16,.13,1,.1)
-		"fire": play("explode-1",-14,.2,1.15)
+		"block":
+			play("clang",-16,.13,1,.1)
+			play("buckler",-19,.23,.9,.04)
+		"fire":
+			play("explode-1",-14,.2,1.15)
+			play("crackle",-17,.26)
 		"heal": play("heal",-15,.22,1,.01)
 		"gold": play("coin",-18,.17)
 		"thunder": play("zap-1",-9,.4,.74)
 		"slam": play("earth-1",-8,.22,.84)
 		"siege": play("land-1",-13,.17,.81)
-		"win": play("bigboom-1",-6,1.0)
+		"win":
+			play("bigboom-1",-6,1.0)
+			play("timbers",-10,.5,.86,.0)
