@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="史诗军团 · Epic Legions"
-config/version="2.0.0"
+config/version="3.0.0"
 config/icon="res://art/crest.png"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="EpicLegions"
