@@ -1070,6 +1070,9 @@ func paint():
 		"map": _map()
 		"fight": pass
 		_: _modal()
-	if p.failed: _ribbon("存档写入失败，请检查磁盘空间",240,36,178)
+	if p.failed:
+		var note:="存档已变更，重启后读取" if p.conflict else "存档写入失败，请检查磁盘空间"
+		if g.exit_warning>g.t: note="未能保存，再次退出将丢失进度"
+		_ribbon(note,240,36,178)
 	elif g.ttl>0: _ribbon(g.message,240,195 if g.running else 17,166)
 	hover=hit(g.pointer)

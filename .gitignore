@@ -6,6 +6,7 @@ __pycache__/
 *.tmp
 *.log
 *.sav
+*.bak
 *.exe
 *.pck
 *.avi

@@ -33,6 +33,7 @@ SUITE = {
     'tide': ('tests/tide.gd', 'Tide checks=\\d+ errors=0'),
     'parade': ('tests/parade.gd', r'Parade checks=\d+ errors=0'),
     'company': ('tests/company.gd', 'Company checks=\\d+ errors=0'),
+    'rollback': ('tests/rollback.gd',r'Recovery checks=\d+ errors=0'),
     'profile': ('tests/profile_test.gd', 'Profile checks=\\d+ errors=0'),
     'flow': ('tests/flow.gd', 'FLOW checks=\\d+ failures=0'),
     'scenery': ('art/land/proof/draw_check.gd', 'Landscape draw paths OK'),

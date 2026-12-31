@@ -49,6 +49,7 @@ var attempted := false
 var announce := 0.0
 var herald := 0
 var scenery := 0
+var exit_warning:=0.
 var gate_hp := [1.0,1.0]
 
 func _ready():
@@ -84,6 +85,8 @@ func _ready():
 	scenery=profile.scenery()
 	if not profile.resume.is_empty(): _resume()
 	elif profile.refunded>0: say("新兵整训，退回 %d 勋章"%profile.refunded,3.2)
+	elif profile.recovered: say("存档异常，已回退" if profile.generation else "存档异常，已保留原档",3.5)
+	elif profile.migrated: say("已继承旧版军团进度",3.0)
 	if benchmark: add_child(preload("res://game/benchmark.gd").new())
 	_refresh()
 
@@ -475,9 +478,14 @@ func activate(action: String):
 		"quit": _exit_game()
 
 func _exit_game():
+	_checkpoint()
+	if profile.failed and exit_warning<=t:
+		exit_warning=t+6.
+		if screen=="fight" and sim.result==0: switch_to("pause")
+		_refresh()
+		return
 	set_process(false)
 	set_process_input(false)
-	_checkpoint()
 	sound.stop()
 	await get_tree().create_timer(.1).timeout
 	get_tree().quit()

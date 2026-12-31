@@ -10,7 +10,9 @@ const Clouds=preload("res://game/clouds.gd")
 const SKY:=Clouds.ROUTE
 const MAIN_COUNT := 24
 const RECORDS := (SKY+1)*8
-const DEFAULT := "user://legions2-"
+const DEFAULT := "user://legions3-"
+const SECOND := "user://legions2-"
+const MAX_SLOT := 1048576
 const OLD := "user://legions"
 var levels := R.ranks([])
 var squad := []
@@ -33,25 +35,53 @@ var failed := false
 var training_from:=-1
 var refunded:=0
 
-func _init(path := DEFAULT):
+var _initial:=[null,null]
+var _damaged:=[false,false]
+var _latest:=-1
+var _future:=false
+var conflict:=false
+var recovered:=false
+var migrated:=false
+
+func _init(path := DEFAULT, sources: Array=[]):
 	base = path
 	for i in RECORDS:
 		stars.append(0)
 		best.append(0)
 	_read_pair(path)
-	# 1.0.0 sees only its own slots, even after both generations have rotated.
-	if path==DEFAULT and generation==0:
-		_read_pair(OLD)
+	recovered=_damaged.has(true)
+	# Never write to a previous edition, even while replaying its checkpoint.
+	for previous in ([SECOND,OLD] if path==DEFAULT else sources):
+		if generation!=0: break
+		_read_pair(previous)
+		migrated=generation!=0
 	train_veterans()
+
+func _contents(file: String):
+	if not FileAccess.file_exists(file): return null
+	var stream:=FileAccess.open(file,FileAccess.READ)
+	if not stream or stream.get_length()>MAX_SLOT: return false
+	var bytes:=stream.get_buffer(stream.get_length())
+	if bytes.size()!=stream.get_length(): return false
+	return bytes
 
 func _read_pair(prefix: String):
 	for slot in 2:
 		var file := prefix+str(slot)+".sav"
-		if not FileAccess.file_exists(file): continue
+		var bytes=_contents(file)
+		if prefix==base:
+			_initial[slot]=bytes
+			_damaged[slot]=bytes!=null
+		if not bytes is PackedByteArray or bytes.is_empty(): continue
 		var parser := JSON.new()
-		if parser.parse(FileAccess.get_file_as_string(file))!=OK: continue
+		if parser.parse(bytes.get_string_from_utf8())!=OK: continue
 		var raw = parser.data
-		if not _valid(raw) or int(raw.generation) <= generation: continue
+		if prefix==base and raw is Dictionary and _integer(raw.get("version"),8,2147483647):
+			_future=true
+		if not _valid(raw) or int(raw.generation)==0: continue
+		if prefix==base: _damaged[slot]=false
+		if int(raw.generation)<=generation: continue
+		if prefix==base: _latest=slot
 		for key in ["tier","stage","seals","generation"]:
 			set(key,int(raw[key]))
 		for key in ["levels","stars","best"]:
@@ -163,6 +193,25 @@ func _valid(d) -> bool:
 			last=int(event)/stride
 	return true
 
+# Archive damaged bytes before this slot is needed again. Never overwrite
+# an undecodable file without first verifying its recovery copy.
+func _preserve(slot: int) -> bool:
+	if not _damaged[slot]: return true
+	var bytes=_initial[slot]
+	if not bytes is PackedByteArray: return false
+	for n in 100:
+		var copy:=base+"recovery-%d-%02d.bak"%[slot,n]
+		if FileAccess.file_exists(copy):
+			if _contents(copy)==bytes: return true
+			continue
+		var file:=FileAccess.open(copy,FileAccess.WRITE)
+		if not file: return false
+		file.store_buffer(bytes)
+		file.flush()
+		file.close()
+		return _contents(copy)==bytes
+	return false
+
 func save() -> bool:
 	var data := {"version":7,"generation":generation+1,"squad":squad,
 		"trained":unlocked() if training_from<0 else mini(unlocked(),training_from)}
@@ -171,18 +220,37 @@ func save() -> bool:
 	if not _valid(data):
 		failed=true
 		return false
-	var file := FileAccess.open(base+str((generation+1)%2)+".sav",FileAccess.WRITE)
-	failed = file==null
-	if not failed:
-		var raw:=JSON.stringify(data)
-		file.store_string(raw)
-		file.flush()
-		failed = file.get_error()!=OK
-		file.close()
-		if not failed:
-			failed=FileAccess.get_file_as_string(base+str((generation+1)%2)+".sav")!=raw
-	if not failed: generation+=1
-	return not failed
+	failed=true
+	# A restored backup may have the "wrong" parity. Always preserve the slot
+	# we actually loaded. Also reject stale sessions before touching either.
+	for i in 2:
+		var bytes=_contents(base+str(i)+".sav")
+		if bytes is bool or _future or typeof(bytes)!=typeof(_initial[i]) or bytes!=_initial[i]:
+			conflict=true
+			return false
+	var slot:=1-_latest if _latest>=0 else (generation+1)%2
+	if not _preserve(slot): return false
+	var path:=base+str(slot)+".sav"
+	var raw:=JSON.stringify(data).to_utf8_buffer()
+	if raw.size()>MAX_SLOT: return false
+	var file:=FileAccess.open(path,FileAccess.WRITE)
+	if not file: return false
+	file.store_buffer(raw)
+	file.flush()
+	var status:=file.get_error()
+	file.close()
+	var written=_contents(path)
+	if status!=OK or not written is PackedByteArray or written!=raw:
+		_initial[slot]=written
+		_damaged[slot]=true
+		return false
+	_initial[slot]=written
+	_damaged[slot]=false
+	_latest=slot
+	generation+=1
+	conflict=false
+	failed=false
+	return true
 
 func completed()->int:
 	return RECORDS-stars.count(0)
