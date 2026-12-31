@@ -952,6 +952,11 @@ func _result():
 	var castle:=roundi(g.gate_hp[0]*100)
 	_page(93,39,294,193)
 	_trim(93,39,294,193)
+	for j in 2:
+		_piece(68 if j==0 else 382,41,71 if win else 103,166,30,40,j==1)
+		if r.new_unit<0:
+			var span:=68 if win else 42
+			_piece(104 if j==0 else 376-span,133,(p.tier%2)*80,212+(p.tier/2)*48,span,46,j==1,Color.WHITE if last and r.fresh else Color(1,1,1,.6))
 	# Stagger highlights so the number of stars is legible even on the first frame.
 	if win:
 		for i in 56:
@@ -959,6 +964,8 @@ func _result():
 			var y:=int(age*(22+i%16)+i*57)%226
 			if x>=93 and x<=387 and y>25: continue
 			_r(x,y,2+i%2,2+i%3,[TEAL,RED,GOLD,PAPER,SKY][i%5])
+		for j in 2:
+			_piece(165 if j==0 else 289,55,0,166,26,29,j==1)
 		for j in 3:
 			var x:=208+j*32
 			var t:=clampf((age-j*.12)*4,0,1)
@@ -978,6 +985,11 @@ func _result():
 		_word("城防耗尽",166,68,RUST)
 		_word("收兵再战",314,68,RUST)
 	_banner((TIERS[p.tier]+"凯旋" if last else "攻 城 胜 利") if win else "城 堡 失 守",240,36,192,not win)
+	if last:
+		_piece(175,27,34,166,29,17)
+		_piece(277,27,34,166,29,17)
+		_spark(199,30,g.t*3)
+		_spark(301,30,g.t*3+PI)
 	_word("%s    %d 秒    击败 %d    城防 %d%%"%[LANDS[p.scenery()],seconds,g.sim.kills,castle],240,97)
 	_rule(121,107,238)
 	_seal(366,222,win)

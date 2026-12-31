@@ -161,14 +161,104 @@ def plumage(d):
         d.dot(x,146,IVORY)
 
 
+def honours(d):
+    # Etched trophy and laurel. The other half of the wreath is reflected in game.
+    y=166
+    d.line(BRASS,25,y+28,16,y+26,10,y+21,6,y+13,6,y+5)
+    d.line(GOLD,25,y+27,16,y+25,10,y+20,6,y+11)
+    for x,v in [(6,10),(8,16),(12,22),(18,26)]:
+        for dx,dy in [(-6,-5),(3,-8)]:
+            d.poly(BRASS,x,y+v,x+dx//2-2,y+v+dy//2+1,x+dx,y+v+dy,x+dx//2+1,y+v+dy//2)
+            d.line(GOLD,x,y+v-1,x+dx,y+v+dy)
+            d.dot(x+dx,y+v+dy,IVORY)
+    x=48
+    for col,step in [(INK,0),(BRASS,1),(GOLD,2)]:
+        d.poly(col,x-11+step,y+5+step,x-5,y+9+step,x,y+1+step,x+5,y+9+step,
+               x+11-step,y+5+step,x+8-step,y+16-step,x-8+step,y+16-step)
+    d.line(IVORY,x-6,y+13,x+6,y+13)
+    for u,v in [(x-11,5),(x,2),(x+11,5)]:
+        d.egg(u,y+v,2,2,INK)
+        d.egg(u,y+v-1,1,1,GOLD)
+        d.dot(u,y+v-2,IVORY)
+    d.egg(x,y+10,2,2,BRASS)
+    d.egg(x,y+10,1,2,'dd2441')
+    d.dot(x,y+9,IVORY)
+    for j,c in enumerate(['224daf','ac3844']):
+        x=71+32*j
+        d.poly(INK,x+29,y,x+1,y+6,x+1,y+18,x+6,y+14,x+6,y+39,x+14,y+34,x+22,y+39,x+22,y+12,x+29,y+10)
+        d.poly(c,x+7,y+12,x+21,y+9,x+21,y+37,x+14,y+32,x+7,y+37)
+        d.line(GOLD,x+9,y+14,x+9,y+33,x+14,y+30,x+19,y+33,x+19,y+14)
+        d.poly(BRASS,x+2,y+7,x+29,y+1,x+29,y+9,x+5,y+14,x+2,y+16)
+        d.line(GOLD,x+2,y+7,x+29,y+1)
+        d.line(IVORY,x+6,y+7,x+24,y+3)
+        glyph(d,x+11,y+18,SIGILS[5 if j==0 else 0],7,IVORY)
+
+
+def etch(d,n):
+    # A pair of engraved vignettes at the edge of the report.
+    x,y=(n%2)*80,212+n//2*48
+    far,mid,near='f7d694','edbb76','cf844e'
+    d.egg(x+22,y+19,12,12,far)
+    d.box(x+9,y+16,21,1,'ffedbd')
+    d.line('ffedbd',x+19,y+19,x+35,y+19)
+    for a,b in [(4,13),(8,10),(34,6)]:
+        d.line(near,x+a,y+b,x+a+2,y+b+1,x+a+4,y+b)
+    d.poly(far,x,y+27,x+8,y+18,x+16,y+30,x+33,y+21,x+50,y+36,x+61,y+44,x,y+44)
+    d.poly(mid,x,y+30,x+17,y+28,x+21,y+31,x+40,y+33,x+48,y+41,x+64,y+44,x,y+44)
+    if n<3:
+        for a,b in [(3,19),(17,10),(30,24)]:
+            u=x+a
+            d.box(u,y+b,7,38-b,near)
+            d.box(u+2,y+b+3,1,3,far)
+            d.box(u+4,y+b+3,1,3,far)
+            if n==1:
+                d.box(u-1,y+b-1,9,3,near)
+                for k in range(3): d.box(u+k*4-1,y+b-3,1,2,near)
+            else:
+                d.poly(near,u-2,y+b,u+3,y+b-7,u+8,y+b)
+                if n==2: d.line(near,u+3,y+b-10,u+3,y+b,u+9,y+b-1)
+        d.box(x+8,y+26,23,11,near)
+        d.line(near,x+20,y+4,x+20,y+1,x+27,y+2,x+20,y+3)
+        d.egg(x+21,y+36,3,6,mid)
+    elif n==3:
+        d.poly(near,x+4,y+30,x+41,y+30,x+32,y+38,x+10,y+38)
+        for u,v in [(x+18,y+4),(x+30,y+12)]:
+            d.line(near,u,v,u,y+30)
+            d.poly(near,u-1,v+2,u-11,y+27,u-1,y+27)
+            d.poly(near,u+1,v,u+8,v+1,u+1,v+3)
+    elif n==4:
+        for a in range(4):
+            d.box(x+12*a,y+27,11,7,near)
+            d.box(x+12*a,y+26,10,1,near)
+            for k in range(3): d.box(x+12*a+2+3*k,y+28,1,2,far)
+        d.box(x+39,y+24,4,5,near)
+        d.box(x+38,y+22,6,2,near)
+        for k in range(5): d.egg(x+42-6*k,y+19-2*k,2+k,2+k,mid)
+        d.box(x,y+35,53,2,near)
+    else:
+        d.egg(x+23,y+13,18,8,near)
+        d.egg(x+23,y+13,16,6,mid)
+        d.egg(x+23,y+13,13,4,far)
+        for a in [12,19,26,33]: d.line(near,x+a,y+19,x+22+(a-22)//2,y+26)
+        d.box(x+15,y+25,15,3,near)
+        d.box(x+18,y+28,10,2,near)
+        d.box(x+5,y+11,36,2,near)
+    for k in range(3):
+        d.box(x+4*k,y+37+2*k,39+5*k,1,near)
+    d.box(x,y+43,62,1,near)
+    d.box(x+65,y+43,3,1,near)
+
+
 def draw():
-    d=Sheet(180,164)
+    d=Sheet(180,356)
     patches(d)
     panel(d,0,30,('b85b38','ffedbd','fffee4'))
     panel(d,60,30,('764146','bf9c93','e8c296'))
     panel(d,120,30,('623648','9e5c50','c58157'))
     buttons(d)
     plumage(d)
+    honours(d)
+    for n in range(6): etch(d,n)
     return d.im
 
 
