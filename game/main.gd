@@ -245,6 +245,7 @@ func switch_to(next: String):
 	index_open=false
 	ui.entered=t
 	ui.examined=t
+	ui.studied=""
 	ui.targets.clear()
 	ui.hover=""
 	ttl=0
@@ -391,6 +392,11 @@ func activate(action: String):
 	if action in ["arrange","cancel","restore","accept"] or action.begins_with("place_"):
 		_edit_squad(action,id)
 		return
+	if screen=="map" and action.begins_with("scout_") and ui.targets.has(action):
+		ui.studied="" if ui.studied==action else action
+		sound.play("page",-17,.08)
+		_refresh()
+		return
 	if action.begins_with("army_"):
 		_summon(id)
 		return
@@ -530,6 +536,11 @@ func _input(e: InputEvent):
 			if screen=="camp" and not draft.is_empty(): activate("accept")
 			elif screen in ["title","camp","map"]: activate("start")
 			elif screen=="pause": activate("resume")
+		elif screen=="map" and e.keycode in [KEY_LEFT,KEY_RIGHT]:
+			var dest:=profile.stage+(-1 if e.keycode==KEY_LEFT else 1)
+			if dest>=0 and dest<=mini(7,profile.cleared(profile.tier)): activate("stage_"+str(dest))
+		elif screen=="map" and e.keycode>=KEY_1 and e.keycode<=KEY_8:
+			activate("stage_"+str(e.keycode-KEY_1))
 		elif screen=="fight" and e.keycode>=KEY_1 and e.keycode<=KEY_6:
 			_summon(card(e.keycode-KEY_1))
 		elif screen=="fight" and e.keycode==KEY_F: _quick()

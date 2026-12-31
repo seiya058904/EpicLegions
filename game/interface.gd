@@ -32,11 +32,12 @@ const LANDS := ["晴风谷","金穗原","赤枫渡","雨幕湖","霜月岭","星
 const INTEL := ["盾卫在前，弓手在后。","敌方弓手集结，先用盾卫挡箭。","猪骑突袭，用盾卫拦住它们。","火球来袭，派骑士快速突进。","敌军有祭司，试试成片的火球。","岩泰坦现身，弓手的齐射很有效。","骑兵与法师夹攻，记得留钱补前排。","守住第一波，集结泰坦攻城。"]
 const COAST_INTEL := ["蟹钳拦箭，用火球打穿前线。","爆弹落地稍迟，骑兵能冲过去。","铁锚会钩后排，派骑士近身。","琴声能加速，派隼骑手俯冲。","电弧会跳跃，试试耐打的巨兽。","敌军会炸开密集的前排。","巨兽也怕铁锚，分批投入主力。","鲸舟三连轰，集结弓手先打巨兽。"]
 const TIERS := ["远征","精英","王冠","远航","星轨","云庭"]
-const STAR := ["....*....","...***...","...***...","*********",".*******.","..*****..","..*****..",".***.***.",".**...**."]
-const DIGITS := [
-	[14,17,19,21,25,17,14],[4,12,4,4,4,4,14],[14,17,1,2,4,8,31],[30,1,1,14,1,1,30],
-	[2,6,10,18,31,2,2],[31,16,30,1,1,17,14],[6,8,16,30,17,17,14],[31,1,2,4,8,8,8],
-	[14,17,17,14,17,17,14],[14,17,17,15,1,2,12]]
+const DESK=preload("res://art/insignia.png")
+# The mark describes the unit's main job, independently of army or level.
+const JOBS=["前卫","射手","突袭","术法","支援","巨兽","攻城"]
+const DUTY=[
+	0,1,2,3,4,5, 0,3,2,6,4,5, 0,1,4,0,3,5, 0,1,6,1,4,5,
+	0,2,1,4,3,5, 0,4,3,4,1,5, 4,3,2,4,6,5, 0,1,2,3,4,5]
 var g
 var c: Node2D
 var p
@@ -47,12 +48,17 @@ var pressed_at := -1.0
 var entered := 0.0
 var examined := 0.0
 var recon := {}
-var edition := "v"+str(ProjectSettings.get_setting("application/config/version")).get_basename()
+var scouting_key:=""
+var studied:=""
+var edition := "v"+str(ProjectSettings.get_setting("application/config/version"))
 
 func press(key: String):
 	last_press=key
 	pressed_at=g.t
-	if key.begins_with("pick_") or key in ["page","backpage"]: examined=g.t
+	if key.begins_with("pick_") or key in ["page","backpage","buy"]: examined=g.t
+	if key.begins_with("tier_") or key.begins_with("stage_"):
+		studied=""
+		examined=g.t
 
 func _init(game,canvas):
 	g=game
@@ -89,11 +95,19 @@ func _num(val: int,x: int,y: int,color: Color,k:=1):
 	var s:=str(val)
 	var left:=x-(s.length()*6-1)*k/2
 	for ch in s:
-		var digit: Array=DIGITS[int(ch)]
-		for a in 7:
-			for b in 5:
-				if digit[a]&(16>>b): _r(left+b*k,y-3*k+a*k,k,k,color)
+		c.draw_texture_rect_region(DESK,Rect2(left,y-3*k,5*k,7*k),Rect2(int(ch)*6,16,5,7),color)
 		left+=6*k
+
+func _piece(x: int,y: int,u: int,v: int,w: int,h: int,flip:=false,tint:=Color.WHITE):
+	c.draw_texture_rect_region(DESK,Rect2(x,y,-w if flip else w,h),Rect2(u,v,w,h),tint)
+
+func _sigil(k: int,x: int,y: int):
+	_piece(x,y,DUTY[k]*16,0,13,15)
+
+func _pinions(x: int,y: int,w: int):
+	var f:=posmod(floori(g.t*(10 if hover=="start" else 5)),6) if p.shake else 0
+	_piece(x-25,y-1,f*30,104,30,26)
+	_piece(x+w-5,y-1,f*30,104,30,26,true)
 
 func _coin(x: int,y: int):
 	_box(x-4,y-4,9,9,INK)
@@ -110,11 +124,7 @@ func _medal(x: int,y: int):
 	_r(x-1,y-2,3,3,CREAM)
 
 func _star(x: int,y: int,lit: bool):
-	for j in 9:
-		for i in 9:
-			if STAR[j][i]=="*":
-				_r(x+i-4,y+j-3,1,1,INK)
-				_r(x+i-4,y+j-4,1,1,(CREAM if j<3 else GOLD) if lit else Color("716078"))
+	_piece(x-4,y-4,68 if lit else 80,16,9,10)
 
 func _lock(x: int,y: int):
 	_box(x-5,y-8,10,11,INK)
@@ -168,12 +178,31 @@ func _spark(x: int,y: int,t: float):
 	_r(x-a+1,y,2*a-1,1,CREAM)
 	_r(x,y-a,1,2*a+1,CREAM)
 
+func _seal(x: int,y: int,blue: bool):
+	var age: float=g.t-entered
+	var bounce:=roundi(3*sin(PI*clampf(age/.21,0.,1.))) if p.shake else 0
+	_piece(x-14,y-11-bounce,28 if blue else 0,135,28,28)
+	_spark(x+7,y-7,g.t*2.5)
+
+func _rule(x: int,y: int,w: int):
+	_r(x,y,w,1,Color("d29760"))
+	_r(x+1,y+1,w-2,1,CREAM)
+	for end in [x,x+w-1]:
+		_r(end-1,y,3,1,RUST)
+		_r(end,y-1,1,3,RUST)
+		_r(end,y,1,1,GOLD)
+
 func _page(x: int,y: int,w: int,h: int):
-	_box(x,y+3,w,h,Color("261932be"),4)
+	_box(x,y+4,w,h,Color("261932be"),4)
+	_box(x,y+2,w,h,INK,4)
+	_box(x+1,y+1,w-2,h,BRONZE,3)
 	_box(x,y,w,h,INK,4)
 	_box(x+2,y+2,w-4,h-4,Color("c57d4b"),3)
 	_box(x+3,y+3,w-6,h-8,PAPER)
 	_r(x+6,y+3,w-12,2,CREAM)
+	_r(x+5,y+h-6,w-10,1,Color("f6d296"))
+	_r(x+3,y+7,1,h-16,CREAM)
+	_r(x+w-4,y+7,1,h-16,Color("eaba77"))
 	for i in range(10,w-9,6):
 		_r(x+i,y+7,3,1,Color("e8b976"))
 		_r(x+i,y+h-10,3,1,Color("e8b976"))
@@ -200,6 +229,14 @@ func _button(key: String,s: String,x: int,y: int,w: int,h:=23,style:=0):
 			var height:=h-15 if j==1 else (8 if j==0 else 9)
 			var vh:=11 if j==1 else height
 			c.draw_texture_rect_region(CRESTS,Rect2(left,top,width,height),Rect2(u,v,uw,vh),tint)
+	if style in [1,2,5] and s!="" and w>=50 and p.shake:
+		var age: float=g.t-examined if g.screen in ["camp","map"] else g.t-entered
+		var t: float=fposmod(age,4.8) if style==1 else age
+		if t<.5:
+			var sheen:=x+7+roundi((w-25)*smoothstep(.0,.47,t))
+			_r(sheen,y+2,8,1,Color("fffdd3d1"))
+			_r(sheen+3,y+3,6,1,Color("ffffde83"))
+			_r(sheen-2,y+4,4,1,Color("fffcd858"))
 	if s!="": _word(s,x+w/2,y+h/2-1,CREAM if style==5 else INK)
 	if style==1 and w>=92 and s.length()<=5:
 		_sprig(x+15,y+h/2,1)
@@ -217,7 +254,7 @@ func _ribbon(s: String,x: int,y: int,width: int):
 	_word(s,x,y-1,CREAM)
 
 func _title():
-	var dy:=roundi(sin(g.t*2)*1.5)
+	var dy:=5+(roundi(sin(g.t*2)*1.5) if p.shake else 0)
 	var ready:=hover=="start"
 	var peek:=roundi(7*pow(maxf(0,sin(g.t*1.14)),8)) if not ready else 5
 	_ornament(48,8+dy,0,710,384,112)
@@ -230,9 +267,17 @@ func _title():
 	_flag(366,74+dy,false)
 	_spark(145,45+dy,g.t*1.7)
 	_spark(342,79+dy,g.t*1.7+3.2)
-	_button("start","踏上征途" if p.cleared(0)==0 else "继续出征",173,199,134,30,1)
-	for i in 4:
-		_button(["map","camp","settings","quit"][i],["选关","军营","设置","退出"][i],118+i*63,233,55,22,5)
+	var caption:="踏上征途" if p.cleared(0)==0 else "继续出征"
+	_button("start",caption,173,198,134,30,1)
+	_pinions(173,201,134)
+	var items:=["map","camp","settings","quit"]
+	for i in items.size():
+		var key: String=items[i]
+		var x:=110+i*66
+		_button(key,"",x,232,62,23,5)
+		var y:=232-int(hover==key)+2*int(last_press==key and g.t-pressed_at<.104)
+		_piece(x+9,y+3,16*i,86,16,15)
+		_word(["选关","军营","设置","退出"][i],x+38,y+11,CREAM)
 	for s in [-1,1]:
 		_r(240+s*21-1,261,3,3,INK)
 		_r(240+s*21,262,1,1,GOLD)
@@ -469,7 +514,7 @@ func _battle():
 	elif p.tier==Clouds.ROUTE and sim.result==0 and g.attempted:
 		_wind(sim)
 	if not g.attempted and sim.result==0 and not sim.boss:
-		_ribbon("点下方兵种出兵，攻破红方城堡",240,56,163)
+		_ribbon("点兵牌或按 1–6 出兵，攻破红方城堡",240,56,192)
 	elif g.announce>0 and sim.result==0:
 		if R.guardian(g.herald): _chief_arrival(g.herald)
 		else: _ribbon("敌军增援  "+NAMES[g.herald],382,44,106)
@@ -487,32 +532,30 @@ func _battle():
 		var over: bool=hover==key
 		if over and not locked: y-=3
 		if g.fx.highlight[i]>.5: y+=2
-		_box(x,y+2,54,51,INK,3)
-		_box(x,y,54,51,INK,3)
-		if ready:
-			_box(x+1,y+1,52,49,GOLD if over else BRONZE)
-			_r(x+5,y+1,44,1,CREAM if over else GOLD)
-			if over: _spark(x+43,y,g.t*6)
+		elif p.shake and g.page_count()>1:
+			var change: float=clampf((g.t-examined-slot*.011)*7,0.,1.)
+			y-=roundi(sin(change*PI)*2.)
+		var state:=120 if locked else (0 if ready else 60)
+		_piece(x,y,state,30,54,53,false,Color(1.10,1.11,1.09) if over and not locked else Color.WHITE)
 		if locked:
-			_box(x+2,y+2,50,47,Color("885547"))
-			_box(x+3,y+4,48,45,Color("a16a54"))
 			g.actors.portrait(c,i,1,x+24,y+17)
 			_r(x+4,y+4,46,26,Color("82504761"))
-			c.draw_set_transform(Vector2(x+39,y+22))
-			_lock(0,0)
-			c.draw_set_transform(Vector2.ZERO)
-			_word(R.unlock_label(i),x+27,y+39,PAPER)
+			_lock(x+40,y+19)
+			_word(R.unlock_label(i),x+27,y+39,INK)
+			if over and g.ttl<=0 and sim.result==0 and not g.index_open:
+				_ribbon(NAMES[i]+"  "+R.requirement(i),clampi(x+27,100,321),195,196)
 			continue
-		_box(x+2,y+2,50,47,Color("edac58") if ready else Color("986852"))
-		_box(x+2,y+2,50,43,(CREAM if over else PAPER) if ready else Color("c0a390"))
-		_r(x+4,y+2,46,1,Color.WHITE if ready else PAPER)
-		_r(x+2,y+32,50,1,INK)
-		_r(x+3,y+33,48,12,GOLD if over or g.fx.highlight[i]>0 else Color("ffdc91"))
+		if over or g.fx.highlight[i]>0:
+			_r(x+4,y+34,46,10,GOLD)
+			_r(x+5,y+1,44,1,CREAM)
+		_sigil(i,x+40,y+1)
 		_corner(x+1,y+1,slot+1,g.page==g.squad_page())
 		g.actors.portrait(c,i,1,x+27,y+17)
 		for j in p.levels[i]:
 			_r(x+27-p.levels[i]*2+j*4,y+29,3,2,TEAL)
-		_coin(x+16-(2 if B.COST[i]>=100 else 0),y+39)
+		var cx:=x+16-(2 if B.COST[i]>=100 else 0)
+		if sim.gold<B.COST[i]: _piece(cx-5,y+34,109,88,11,11)
+		else: _coin(cx,y+39)
 		_num(B.COST[i],x+33,y+39,INK if sim.gold>=B.COST[i] else Color("ac343b"))
 		var fill:=roundi(46*(1.0-sim.cooldowns[i]/B.CD[i]))
 		_r(x+3,y+46,48,5,INK)
@@ -524,11 +567,13 @@ func _battle():
 			var width:=25 if sim.cooldowns[i]>9.9 else 20
 			_box(x+51-width,y+19,width,12,Color("251c39e8"))
 			_word(digits,x+51-width/2,y+24,CREAM)
+			_piece(x+3,y+18,88+10*(int(g.t*2)%2),88,9,11)
 		if over and sim.result==0 and g.ttl<=0 and not g.index_open:
 			var left:=x+6+roundi(sin(g.t*9))
 			for row in 7:
 				_r(left,y+14+row,5-absi(row-3),1,INK)
-			_ribbon(NAMES[i]+"  "+ROLES[i],clampi(x+27,94,325 if g.page_count()>=3 else 386),195,182)
+			var label: String=JOBS[DUTY[i]]+" · "+NAMES[i]+"   "+ROLES[i]
+			_ribbon(label,clampi(x+27,115,301 if g.page_count()>=3 else 365),195,226)
 	if sim.result==0 and g.screen=="fight":
 		if sim.unlocked>R.PAGE:
 			_button("pause","",438,212,37,21)
@@ -542,7 +587,7 @@ func _battle():
 		else:
 			_button("pause","",438,213,36,48)
 			for x in [450,458]: _r(x,229,4,13,INK)
-		if not g.attempted and not g.index_open:
+		if not g.attempted and not g.index_open and not hover.begins_with("army_") and g.ttl<=0:
 			var yy:=194+roundi(sin(g.t*6)*2)
 			for i in 6:
 				_r(108+i,yy+i,13-i*2,1,INK)
@@ -561,6 +606,17 @@ func _intel() -> String:
 		7: return "蚀日王半血后会回斩，重剑落地后易受伤。"
 	if p.tier==2 or p.tier==1 and p.stage in [2,3,4,5,6]: return COAST_INTEL[p.stage]
 	return INTEL[p.stage]
+
+func _scout(k: int,x: int,ally:=false):
+	var key:="scout_%d_%d"%[k,x]
+	var area:=Rect2(x-14,188,28,26)
+	targets[key]=area
+	var active: bool=area.has_point(g.pointer) or studied==key
+	if area.has_point(g.pointer): scouting_key=key
+	_box(x-14,189,28,24,TEAL if ally else (RUST if active else Color("cf8a60")),3)
+	_box(x-13,190,26,22,GOLD if active else CREAM,2)
+	_r(x-11,190,22,1,Color.WHITE)
+	g.actors.portrait(c,k,1 if ally else -1,x,201-int(active))
 
 func _map():
 	var voyage: bool=p.tier==Voyage.ROUTE
@@ -593,7 +649,7 @@ func _map():
 		var key:="stage_"+str(i)
 		targets[key]=Rect2(x-26,y-48,52,74)
 		var lift:=0
-		if current: lift=2+roundi(sin(g.t*4)*1.5)
+		if current: lift=2+(roundi(sin(g.t*4)*1.5) if p.shake else 0)
 		elif available and hover==key: lift=2
 		var mark:=Color.WHITE if available else Color(.81,.79,.87,1)
 		if rail or voyage or sky:
@@ -601,6 +657,8 @@ func _map():
 			c.draw_texture_rect_region(chart,Rect2(x-27,y-46-lift,54,56),Rect2(i*54,192,54,56),mark)
 		else: _ornament(x-27,y-46-lift,i*54,192,54,56,mark)
 		if current:
+			_box(x-21,y+7,42,18,INK,4)
+			_box(x-20,y+8,40,16,GOLD,4)
 			_flag(x-16,y-38-lift,true)
 			_spark(x+13,y-20,g.t*5)
 		elif i<cleared: _flag(x-14,y-37,true)
@@ -618,22 +676,29 @@ func _map():
 	var idx: int=p.tier*8+p.stage
 	if not recon.has(idx): recon[idx]=B.scouts(p.stage,p.tier)
 	var scouting: Array=recon[idx]
+	scouting_key=""
+	_rule(24,215,298)
+	_r(330,188,1,67,Color("d49462"))
+	_r(331,188,1,67,CREAM)
 	if rail:
 		_word(LANDS[p.scenery()],62,201,INK,20)
 		_word("敌军",124,201,RUST)
 		for j in scouting.size():
-			g.actors.portrait(c,scouting[j],-1,151+j*28,201)
+			_scout(scouting[j],151+j*28)
 		c.draw_texture_rect_region(RailDraw.MAP,Rect2(229,188,94,26),Rect2(128,712,94,26))
 		_word("来援",245,201,INK)
-		g.actors.portrait(c,Railway.GUESTS[p.stage],1,274,201)
-		g.actors.portrait(c,Railway.SPECIALISTS[p.stage],1,302,201)
+		_scout(Railway.GUESTS[p.stage],274,true)
+		_scout(Railway.SPECIALISTS[p.stage],302,true)
 	else:
-		_word(LANDS[p.scenery()],82,201,INK,20)
+		_seal(28,198,true)
+		_word(LANDS[p.scenery()],94,201,INK,20)
 		_word("留意敌军",184,201,RUST)
 		for j in scouting.size():
-			g.actors.portrait(c,scouting[j],-1,228+j*32,201)
-	_r(24,215,302,1,Color("e4ab70"))
-	_word(_intel(),171,226,INK)
+			_scout(scouting[j],228+j*32)
+	var choice:=studied if scouting_key.is_empty() else scouting_key
+	var focus:=-1 if choice.is_empty() else int(choice.get_slice("_",1))
+	if focus<0: _word(_intel(),171,226,INK)
+	else: _word(NAMES[focus]+"   "+ROLES[focus],171,226,FOREST)
 	_word("三星  城防 65%%  ·  %d 秒内取胜"%p.goal(),97,245,BRONZE)
 	_word(map_reward(),248,245,FOREST)
 	_button("start","出  征",339,207,116,32,1)
@@ -788,13 +853,19 @@ func _camp():
 	_word(str(p.seals),427,38,RUST)
 	_diorama(k)
 	_book_tabs(band)
+	_sigil(k,38,163)
+	_word(JOBS[DUTY[k]],65,172,RUST)
 	_word(NAMES[k],126,172,INK,20)
+	_piece(173,164,88+10*(int(g.t*2)%2),88,9,11)
+	_word(str(B.CD[k])+" 秒",201,171,RUST)
 	_word(ROLES[k],126,191,FOREST)
 	var scale: float=1+.1*(level-1)
 	var stats: Array=[roundi(B.HP[k]*scale),roundi(B.POWER[k]*scale),B.COST[k]]
 	for i in 3:
 		var x:=65+61*i
-		_word(["生命","攻击","花费"][i],x,209,RUST)
+		if i==2: _coin(x-12,209)
+		else: _piece(x-16,205,65 if i==0 else 76,90,8,8)
+		_word(["生命","攻击","花费"][i],x+5,209,RUST)
 		_num(stats[i],x,222,INK)
 		if i<2: _r(x+30,205,1,20,Color("e0aa72"))
 	for slot in R.PAGE:
@@ -806,7 +877,8 @@ func _camp():
 		var list: Array=p.squad if g.draft.is_empty() else g.draft
 		var pin:=list.find(id)
 		if pin>=0: _corner(x+1,y+1,pin+1,true)
-		elif k==id: _spark(x+7,y+6,g.t*6)
+		else: _sigil(id,x+2,y+1)
+		if k==id: _spark(x+49,y+32,g.t*6)
 		var py:=y+15-(1 if hover=="pick_"+str(id) else 0)
 		g.actors.portrait(c,id,1,x+28,py)
 		if locked:
@@ -821,7 +893,7 @@ func _camp():
 	if not g.draft.is_empty():
 		_tray(k,open)
 		return
-	_r(264,157,172,1,Color("dfab77"))
+	_rule(264,157,172)
 	if open:
 		var text: String="满级  ·  生命和攻击 +40%" if level==5 else "下一级  生命 %d   攻击 %d"%[roundi(B.HP[k]*(scale+.1)),roundi(B.POWER[k]*(scale+.1))]
 		_word(text,350,169,FOREST)
@@ -830,7 +902,7 @@ func _camp():
 			for j in 5: _star(314+j*18,190,true)
 	else:
 		_word(R.requirement(k),350,174,FOREST)
-		_word("入队 %d 级    整备 %.1f 秒"%[level,B.CD[k]],350,192,RUST)
+		_word("入队 %d 级"%level,350,192,RUST)
 	if p.unlocked()>R.PAGE:
 		_button("map","选关",258,207,51,23)
 		_button("arrange","编队",313,207,51,23,5)
@@ -907,7 +979,8 @@ func _result():
 		_word("收兵再战",314,68,RUST)
 	_banner((TIERS[p.tier]+"凯旋" if last else "攻 城 胜 利") if win else "城 堡 失 守",240,36,192,not win)
 	_word("%s    %d 秒    击败 %d    城防 %d%%"%[LANDS[p.scenery()],seconds,g.sim.kills,castle],240,97)
-	_r(121,107,238,1,Color("e3b16e"))
+	_rule(121,107,238)
+	_seal(366,222,win)
 	_medal(192,119)
 	_word(("首胜  " if r.fresh else "")+"勋章 +%d"%r.reward,251,119,RUST)
 	if r.new_unit>=0:
@@ -946,6 +1019,7 @@ func _result():
 		elif r.new_unit==R.WHALE: _word("先出前排，留钱再造鲸舟",268,171,INK)
 		elif r.new_unit==R.BAT: _word("先让盾卫挡箭，蝠刃跟进",268,171,INK)
 		elif r.new_unit>=R.PAGE: _word("军营能编队，战斗可换队",268,171,INK)
+		else: _word(["","","留出助跑距离，撞开前排","敌人扎堆时，让火球开花","盾卫挂彩后，派祭司同行","攒够 125 金币，重拳破城"][r.new_unit],268,171,INK)
 	elif last and r.fresh:
 		var ending: String=["精英与远航已开启","解锁新难度  王冠","王冠到手！全军凯旋","八岛平定，星轨已开启","飞艇已到，云庭开启","云海平定，全军凯旋"][p.tier]
 		_word(ending,240,151,FOREST)
@@ -1043,15 +1117,16 @@ func _modal():
 		return
 	_page(139,28,202,214)
 	_trim(139,28,202,214)
+	_seal(323,231,g.screen!="confirm")
 	match g.screen:
 		"pause":
 			_banner("休 整 中",240,53,116)
 			_band()
 			_button("resume","继续战斗",171,84,138,24,1)
-			_button("settings","设置",171,117,138)
+			_button("settings","设置",171,117,138,23,2)
 			_button("abandon","放弃本局",171,149,138)
-			_button("quit","保存并退出",171,181,138)
-			_word("空格键也能暂停与继续",240,220,TEAL)
+			_button("quit","保存并退出",171,181,138,23,5)
+			_word("空格暂停  ·  数字键出兵",240,220,FOREST)
 		"confirm":
 			_banner("放 弃 本 局",240,67,126,true)
 			_word("本局进度将丢失",240,109)
