@@ -350,7 +350,7 @@ func draw(c: Node2D,sim,ink: bool):
 		if not ink:
 			_light(c,gx,151,48,WARM,.28+.045*sin(clock*13))
 	for u in sim.units:
-		if u.hp<=0: continue
+		if u.hp<=0 or (not ink and u.kind!=R.TITAN and u.state!="cast"): continue
 		var x:=roundi(u.draw_x)
 		var y:=roundi(u.draw_y)
 		if ink and u.state=="cast" and u.phase>.08 and u.phase<.47:

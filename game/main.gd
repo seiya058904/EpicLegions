@@ -36,12 +36,15 @@ var ticks := 0
 var orders := []
 var acc := 0.0
 var test_mode := false
+var measuring:=false
+var step_start:=0
 var save_path := Profile.DEFAULT
 var page := 0
 var index_open:=false
 var index_at:=0.
 var poses:=PackedByteArray()
 var lighting:=PackedVector3Array()
+var projected:=PackedVector2Array()
 var draft: Array=[]
 var placed := -1
 var last_company := 0
@@ -56,6 +59,7 @@ func _ready():
 	get_tree().auto_accept_quit=false
 	var benchmark:=OS.get_cmdline_user_args().has("--legions-benchmark")
 	if benchmark:
+		measuring=true
 		test_mode=true
 		save_path="user://test-"+str(OS.get_process_id())+"-"+str(Time.get_ticks_usec())+"-"
 	texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
@@ -99,6 +103,7 @@ func _refresh():
 	overlay.queue_redraw()
 
 func _process(dt: float):
+	if measuring: step_start=Time.get_ticks_usec()
 	dt=minf(dt,.2)
 	t+=dt
 	ttl=maxf(0,ttl-dt)
@@ -544,10 +549,14 @@ func _army():
 	if poses.size()<count:
 		poses.resize(count+16)
 		lighting.resize(count+16)
+		projected.resize(count+16)
 	for idx in count:
 		var u:=actors_in_order[idx]
 		poses[idx]=actors.resolve(u,world_time+.297*u.id)
-		var x:=roundi(u.draw_x)
+		var place:=u.draw_x
+		var y:=u.draw_y
+		projected[idx]=Vector2(roundi(place-u.side*u.tilt*3),roundi(y))
+		var x:=roundi(place)
 		var local:=fx.lamps.sample(x,fx.calm)
 		lighting[idx]=local
 		if u.state!="death" or u.phase<.7:
@@ -555,13 +564,13 @@ func _army():
 			var from_x: float=lerpf(Land.SUN_X[scenery],local.x,minf(1,strength*2.4))
 			var extent:=clampf((x-from_x)*.11,-12,12)
 			var opacity: float=.21-Land.NIGHT[scenery]*.1+strength*.35
-			var height:=smoothstep(5.,76.,u.floor_y-u.draw_y)
+			var height:=smoothstep(5.,76.,u.floor_y-y)
 			actors.shadow(self,u,x,extent,opacity*(1.-.64*height),poses[idx])
 			_shadow(x,roundi(u.floor_y),roundi(R.SHADOW[u.kind]*(1.-.31*height)))
 	for idx in count:
 		var u:=actors_in_order[idx]
-		var x:=roundi(u.draw_x-u.side*u.tilt*3)
-		var y:=roundi(u.draw_y)
+		var x:=int(projected[idx].x)
+		var y:=int(projected[idx].y)
 		if u.state=="charge":
 			for i in 3:
 				var dx:=posmod(int(world_time*62)+i*4,13)
