@@ -7,6 +7,11 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the tested main build matching the current release tag
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -22,6 +27,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+      - name: Verify the release source before publishing from main
+        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish
+        run: |
+          set -euo pipefail
+          tag=$(python3 -c 'import re, pathlib; print("v" + re.search(r"(?m)^config/version=\"([0-9]+[.][0-9]+[.][0-9]+)\"$", pathlib.Path("project.godot").read_text())[1])')
+          git fetch --no-tags --depth=1 origin "refs/tags/$tag"
+          git diff --exit-code FETCH_HEAD HEAD -- . ':(exclude).github/workflows/ci.yml'
       - name: Verify the pinned editor and export templates
         run: |
           set -euo pipefail
@@ -69,15 +81,15 @@ jobs:
           retention-days: 1
           compression-level: 0
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
-        if: github.repository == 'seiya058904/EpicLegions' && startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+        if: github.repository == 'seiya058904/EpicLegions' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish
         with:
           path: build/web
           retention-days: 1
 
   pages:
-    name: Publish the tagged Web build
+    name: Publish the verified main Web build
     needs: build
-    if: github.repository == 'seiya058904/EpicLegions' && startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+    if: github.repository == 'seiya058904/EpicLegions' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     concurrency: github-pages
