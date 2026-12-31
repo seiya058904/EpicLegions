@@ -14,14 +14,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/seiya058904/EpicLegions/releases/download/v3.0.0/EpicLegions-3.0.0-Windows-x64.zip"><strong>Download for Windows x64</strong></a>
+  <a href="https://github.com/seiya058904/EpicLegions/releases/download/v3.0.1/EpicLegions-3.0.1-Windows-x64.zip"><strong>Download for Windows x64</strong></a>
   &nbsp; · &nbsp; <a href="https://seiya058904.github.io/EpicLegions/"><strong>在线试玩 · Play in browser</strong></a>
   &nbsp; · &nbsp; <a href="https://github.com/seiya058904/EpicLegions/releases/download/v3.0.0/EpicLegions-3.0.0-Gameplay.mp4">Watch gameplay</a>
   &nbsp; · &nbsp; <a href="docs/游玩说明.md">中文游玩指南</a>
 </p>
 
 <p align="center">
-  <sub>v3.0.0 &nbsp; · &nbsp; 8 companies &nbsp; · &nbsp; 48 recruits &nbsp; · &nbsp; 9 bosses &nbsp; · &nbsp; 48 battles &nbsp; · &nbsp; 32 battlefields &nbsp; · &nbsp; 简体中文</sub>
+  <sub>v3.0.1 &nbsp; · &nbsp; 8 companies &nbsp; · &nbsp; 48 recruits &nbsp; · &nbsp; 9 bosses &nbsp; · &nbsp; 48 battles &nbsp; · &nbsp; 32 battlefields &nbsp; · &nbsp; 简体中文</sub>
 </p>
 
 <p align="center">
@@ -104,7 +104,7 @@ After eight mainland victories, choose either route and switch between them at t
 <a id="play"></a>
 ## Play · 下载与操作
 
-**Windows** &nbsp; Extract the [full archive](https://github.com/seiya058904/EpicLegions/releases/download/v3.0.0/EpicLegions-3.0.0-Windows-x64.zip) and run `EpicLegions.exe`. Keep the notices with the game. This unsigned build runs offline on Windows x64 with OpenGL 3.3. Compare `Get-FileHash .\EpicLegions-3.0.0-Windows-x64.zip` with [SHA256SUMS.txt](https://github.com/seiya058904/EpicLegions/releases/download/v3.0.0/SHA256SUMS.txt).
+**Windows** &nbsp; Extract the [full archive](https://github.com/seiya058904/EpicLegions/releases/download/v3.0.1/EpicLegions-3.0.1-Windows-x64.zip) and run `EpicLegions.exe`. Keep the notices with the game. This unsigned build runs offline on Windows x64 with OpenGL 3.3. Compare `Get-FileHash .\EpicLegions-3.0.1-Windows-x64.zip` with [SHA256SUMS.txt](https://github.com/seiya058904/EpicLegions/releases/download/v3.0.1/SHA256SUMS.txt).
 
 **Browser** &nbsp; [Open the game](https://seiya058904.github.io/EpicLegions/) in a landscape window with WebGL 2. Click or tap to start audio. Use on-screen controls when your browser reserves a key. The game is in Simplified Chinese. Choose **踏上征途** to start or **继续出征** to continue.
 
@@ -134,9 +134,9 @@ Browser progress is separate and belongs to the site and browser profile. Pause 
 The native viewport is **480 × 270** with integer scaling. The game ships with 14 original compositions. Combat layers share a clock, so a gust can lift the melody in the middle of a bar.
 
 <details>
-<summary><strong>Run, export and check the project</strong> &nbsp; Godot 4.7.2 Standard</summary>
+<summary><strong>Run, export and check the project</strong> &nbsp; Godot 4.8 Standard</summary>
 
-Open [project.godot](project.godot) in Godot and press **F5**. The [source archive](https://github.com/seiya058904/EpicLegions/releases/download/v3.0.0/EpicLegions-3.0.0-Godot.zip) includes the ready-to-import art and score. Install the matching export templates for Windows and Web. In PowerShell, replace `godot` with your editor path if needed. Packaging uses Python 3.12 or later.
+Open [project.godot](project.godot) in Godot and press **F5**. The [source archive](https://github.com/seiya058904/EpicLegions/releases/download/v3.0.1/EpicLegions-3.0.1-Godot.zip) includes the ready-to-import art and score. Install the matching export templates for Windows and Web. In PowerShell, replace `godot` with your editor path if needed. Packaging uses Python 3.12 or later.
 
 ```powershell
 godot --headless --path . --import
@@ -160,7 +160,7 @@ Serve the Web build with `python -m http.server 8060 --bind 127.0.0.1 --director
 The cover is AI-assisted promotional art based on the [actual title screen](docs/3.0/screens/title.png). The animation, screenshots and film come from the game. Godot, Fusion Pixel, PixelFX and sixteen CC0 recordings are listed in the [third-party notices](licenses/README.md). Original content is available for personal play and private builds under the [project terms](LICENSE).
 
 <p align="center">
-  <a href="https://github.com/seiya058904/EpicLegions/releases/tag/v3.0.0">Release notes</a> &nbsp; · &nbsp;
+  <a href="https://github.com/seiya058904/EpicLegions/releases/tag/v3.0.1">Release notes</a> &nbsp; · &nbsp;
   <a href="https://seiya058904.github.io/EpicLegions/">Play Epic Legions</a> &nbsp; · &nbsp;
   <a href="#top">Back to the banners ↑</a>
 </p>

@@ -4,7 +4,7 @@
 
 | 分类 | 来源与版本 | 使用方式与条款 |
 |---|---|---|
-| 引擎 | [Godot Engine](https://godotengine.org/license/) 4.7.2 stable ed1daf0bf，Windows x86-64 与 Web 单线程官方 release 模板 | MIT，保留版权和许可文本。[引擎许可](Godot-LICENSE.txt) 和 [引擎第三方声明](Godot-THIRDPARTY.txt) 由同版 Engine API 导出。 |
+| 引擎 | [Godot Engine](https://godotengine.org/license/) 4.8 stable 6b1d9928d，Windows x86-64 与 Web 单线程官方 release 模板 | MIT，保留版权和许可文本。[引擎许可](Godot-LICENSE.txt) 和 [引擎第三方声明](Godot-THIRDPARTY.txt) 由同版 Engine API 导出。 |
 | 像素特效 | [Patch / PixelFX](https://github.com/patch-gg/pixelfx/tree/a84159688af3ca37a4be05a0d422b94451b2e24e) 0.3.0。本地来源为 FX-Rush/third_party/pixelfx 的锁定副本 | [MIT](PixelFX-LICENSE.txt) 允许修改及分发，保留 [上游声明](PixelFX-NOTICE.md) 中 Patch、Hugo Duprez / Sprite Fusion 和 Hollow Crown 的归属信息。只输出选用的特效帧，不发放示例角色、脚本包、画廊或 Patch Pixel 字体。 |
 | 字体 | [TakWolf / Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font/releases/tag/2026.10.16)，10px 比例简体，原文件 fusion-pixel-10px-proportional-zh_hans.otf.woff2 | FX-Rush/public/fonts/fusion-pixel 内的原始 WOFF2 随游戏使用，未修改或重命名。遵循 [SIL OFL 1.1](Fusion-OFL.txt) 及 [组件声明](Fusion-components/)，允许随应用分发，不能单独售卖字体。 |
 | 战斗音效 | [Freesound 文件、作者、单项链接和许可](Freesound.md) | 从 FX-Rush/public/audio/sfx 选用 16 段单独列为 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 的处理版 MP3，保留归属清单。CC0 允许修改及商业使用。没有带入该项目自己的配乐、游戏代码、图像或非 CC0 音效。 |

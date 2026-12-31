@@ -115,9 +115,13 @@ func _hide_browser(_args):
 func size_too_big(size: Vector2i) -> bool:
 	return get_window().size.x>size.x or get_window().size.y+40>size.y
 
+var light_was_active := false
 func _refresh():
 	queue_redraw()
-	light.queue_redraw()
+	# Clear the final battle frame once, then leave the empty layer alone.
+	if running or light_was_active:
+		light.queue_redraw()
+	light_was_active=running
 	overlay.queue_redraw()
 
 func _process(dt: float):

@@ -64,10 +64,9 @@ Copyright 2014-present, Godot Engine contributors
 Copyright 2007-2014, Juan Linietsky, Ariel Manzur
 
 The Android Open Source Project
-Files: platform/android/java/editor/src/main/java/com/android/*, platform/android/java/lib/src/main/aidl/com/android/*, platform/android/java/lib/src/main/res/layout/status_bar_ongoing_event_progress_bar.xml, platform/android/java/lib/src/main/java/com/google/android/*
+Files: platform/android/java/editor/src/main/java/com/android/*
 License: Apache-2.0
-Copyright 2008-2016, The Android Open Source Project
-Copyright 2002, Google, Inc.
+Copyright 2016-2020, The Android Open Source Project
 
 ProcessPhoenix
 Files: platform/android/java/lib/src/main/java/org/godotengine/godot/utils/ProcessPhoenix.java
@@ -80,6 +79,11 @@ License: Expat
 Copyright 2001, Robert Penner
 Copyright 2014-present, Godot Engine contributors
 Copyright 2007-2014, Juan Linietsky, Ariel Manzur
+
+CozyCubeGames' trail and lines plugin
+Files: scene/3d/trail_3d.cpp, scene/3d/trail_3d.h
+License: Expat
+Copyright 2024, CozyCubeGames
 
 NVidia's FXAA 3.11, simplified by Simon Rodriguez
 Files: servers/rendering/renderer_rd/shaders/effects/tonemap.glsl
@@ -160,7 +164,7 @@ Copyright 2018, Microsoft Corp.
 D3D12 Memory Allocator
 Files: thirdparty/d3d12ma/*
 License: Expat
-Copyright 2019-2022 Advanced Micro Devices, Inc.
+Copyright 2019-2026, Advanced Micro Devices, Inc.
 
 DirectX Headers
 Files: thirdparty/directx_headers/*
@@ -190,7 +194,7 @@ Copyright 2002-2024, Lee Salzman
 etcpak
 Files: thirdparty/etcpak/*
 License: BSD-3-clause
-Copyright 2013-2022, Bartosz Taudul
+Copyright 2013-2026, Bartosz Taudul
 
 DroidSans font
 Files: thirdparty/fonts/DroidSans*.woff2
@@ -225,7 +229,7 @@ Copyright 2015, The Vazirmatn Project Authors.
 The FreeType Project
 Files: thirdparty/freetype/*
 License: FTL
-Copyright 1996-2025, David Turner, Robert Wilhelm, and Werner Lemberg.
+Copyright 1996-2026, David Turner, Robert Wilhelm, and Werner Lemberg.
 
 GamepadMotionHelpers
 Files: thirdparty/gamepadmotionhelpers/*
@@ -280,7 +284,7 @@ Copyright 2013-2015, Alexei Podtelezhnikov
 International Components for Unicode
 Files: thirdparty/icu4c/*
 License: Unicode
-Copyright 2016-2024, Unicode, Inc.
+Copyright 1991-2026, Unicode, Inc.
 
 libbacktrace
 Files: thirdparty/libbacktrace/*
@@ -306,7 +310,7 @@ License: BSD-3-clause
 Copyright 2002, Xiph.org Foundation
 Files: thirdparty/libvorbis/*
 License: BSD-3-clause
-Copyright 2002-2015, Xiph.org Foundation
+Copyright 2002-2020, Xiph.org Foundation
 
 libpng
 Files: thirdparty/libpng/*
@@ -330,7 +334,7 @@ Copyright 2010, Google Inc.
 Manifold
 Files: thirdparty/manifold/*
 License: Apache-2.0
-Copyright 2020-2025, The Manifold Authors
+Copyright 2020-2026, The Manifold Authors
 
 Mbed TLS
 Files: thirdparty/mbedtls/*
@@ -366,7 +370,7 @@ Copyright 2009-2010, Mathias Svensson
 
 bcdec
 Files: thirdparty/misc/bcdec.h
-License: Expat
+License: Unlicense or Expat
 Copyright 2022, Sergii Kudlai
 
 Fast Filtering of Reflection Probes
@@ -388,11 +392,6 @@ libjingle
 Files: thirdparty/misc/ifaddrs-android.cc, thirdparty/misc/ifaddrs-android.h
 License: BSD-3-clause
 Copyright 2012-2013, Google Inc.
-
-Tangent Space Normal Maps implementation
-Files: thirdparty/misc/mikktspace.c, thirdparty/misc/mikktspace.h
-License: Zlib
-Copyright 2011, Morten S. Mikkelsen
 
 NVIDIA NVAPI (minimal excerpt)
 Files: thirdparty/misc/nvapi_minimal.h
@@ -449,16 +448,27 @@ Files: thirdparty/msdfgen/*
 License: Expat
 Copyright 2014-2025, Viktor Chlumsky
 
+OffsetAllocator
+Files: thirdparty/offset_allocator/*
+License: Expat
+Copyright 2023, Sebastian Aaltonen
+
 OpenXR Loader
 Files: thirdparty/openxr/*
 License: Apache-2.0
-Copyright 2020-2025, The Khronos Group Inc.
+Copyright 2020-2026, The Khronos Group Inc.
 
 PCRE2
 Files: thirdparty/pcre2/*
 License: BSD-3-clause
-Copyright 1997-2024, University of Cambridge
+Copyright 1997-2007, University of Cambridge
+Copyright 2007-2024, Philip Hazel
 Copyright 2009-2024, Zoltan Herczeg
+
+re-spirv
+Files: thirdparty/re-spirv/*
+License: Expat
+Copyright 2024, renderbag and contributors
 
 Recast
 Files: thirdparty/recastnavigation/*
@@ -473,7 +483,7 @@ Copyright 2016, University of North Carolina at Chapel Hill
 SDL
 Files: thirdparty/sdl/*
 License: Zlib
-Copyright 1997-2025, Sam Lantinga
+Copyright 1997-2026, Sam Lantinga
 
 hidapi
 Files: thirdparty/sdl/hidapi/*
@@ -2186,39 +2196,45 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE.
 
 
 Unicode
-COPYRIGHT AND PERMISSION NOTICE (ICU 58 and later)
+UNICODE LICENSE V3
 
-Copyright (C) 1991-2020 Unicode, Inc. All rights reserved.
-Distributed under the Terms of Use in https://www.unicode.org/copyright.html.
+COPYRIGHT AND PERMISSION NOTICE
 
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of the Unicode data files and any associated documentation
-(the "Data Files") or Unicode software and any associated documentation
-(the "Software") to deal in the Data Files or Software
-without restriction, including without limitation the rights to use,
-copy, modify, merge, publish, distribute, and/or sell copies of
-the Data Files or Software, and to permit persons to whom the Data Files
-or Software are furnished to do so, provided that either
-(a) this copyright and permission notice appear with all copies
-of the Data Files or Software, or
-(b) this copyright and permission notice appear in associated
-Documentation.
+Copyright Â© 1991-2026 Unicode, Inc.
 
-THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
-WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-NONINFRINGEMENT OF THIRD PARTY RIGHTS.
-IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS
-NOTICE BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL
-DAMAGES, OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE,
-DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
-TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
-PERFORMANCE OF THE DATA FILES OR SOFTWARE.
+NOTICE TO USER: Carefully read the following legal agreement. BY
+DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR
+SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT
+DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
 
-Except as contained in this notice, the name of a copyright holder
-shall not be used in advertising or otherwise to promote the sale,
-use or other dealings in these Data Files or Software without prior
-written authorization of the copyright holder.
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of data files and any associated documentation (the "Data Files") or
+software and any associated documentation (the "Software") to deal in the
+Data Files or Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, and/or sell
+copies of the Data Files or Software, and to permit persons to whom the
+Data Files or Software are furnished to do so, provided that either (a)
+this copyright and permission notice appear with all copies of the Data
+Files or Software, or (b) this copyright and permission notice appear in
+associated Documentation.
+
+THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+THIRD PARTY RIGHTS.
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE
+BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,
+OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA
+FILES OR SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder shall
+not be used in advertising or otherwise to promote the sale, use or other
+dealings in these Data Files or Software without prior written
+authorization of the copyright holder.
 
 
 Unlicense
