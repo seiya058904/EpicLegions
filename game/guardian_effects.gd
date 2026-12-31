@@ -168,7 +168,29 @@ static func sword(c: Node2D,x: int,y: int,s: int,t: float,reverse: bool):
 		c.draw_rect(Rect2(u,v,1,1),IVORY if t<.54 else HOT)
 		if i%9==2: c.draw_rect(Rect2(u+s*13,v,2,2),GOLD)
 
+# The hanging points echo the countdown on the health bar. The foremost
+# point falls as its strike approaches. A parry cancels its pending points.
+static func beats(c: Node2D,u):
+	var n:=G.pending(u)
+	if not n: return
+	var start:=roundi(u.draw_x)-4*(n-1)
+	var top:=maxi(67,roundi(u.draw_y)-55)
+	var progress:=G.warning(u)
+	for i in n:
+		var x:=start+i*8
+		var y:=top if i else top+roundi(4*smoothstep(.3,1.,progress))
+		var col:=HOT if i>0 else GOLD
+		c.draw_rect(Rect2(x-3,y-2,7,5),INK)
+		c.draw_rect(Rect2(x-2,y-3,5,7),INK)
+		c.draw_rect(Rect2(x-1,y+4,3,1),INK)
+		c.draw_rect(Rect2(x-2,y-2,5,3),col)
+		c.draw_rect(Rect2(x-1,y+1,3,1),col)
+		c.draw_rect(Rect2(x,y+2,1,1),RED)
+		c.draw_rect(Rect2(x-1,y-2,3,1),IVORY)
+		c.draw_rect(Rect2(x,y-1,1,2),RED if i else IVORY)
+
 static func guides(c: Node2D,u):
+	if u: beats(c,u)
 	if u and u.state=="attack" and u.kind>=R.ROOK:
 		HighFx.guides(c,u)
 		return

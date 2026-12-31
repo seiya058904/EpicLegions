@@ -13,15 +13,22 @@ const STAR:=23.0
 const FALL:=[.42,.61,.80]
 const REPRISE:=.69
 
-static func next_strike(u) -> float:
+static func next_strike(u,ahead:=0) -> float:
 	if u.state!="attack" or u.pulse<0: return -1.
-	if u.pulse==0: return .42
+	var pulse: int=u.pulse+ahead
+	if pulse==0: return .42
 	if u.kind==R.ASTRAL:
-		if u.pulse==1 or (u.pulse==2 and u.charged): return FALL[u.pulse]
-	elif u.pulse==1 and u.charged:
+		if pulse==1 or (pulse==2 and u.charged): return FALL[pulse]
+	elif pulse==1 and u.charged:
 		if u.kind==R.ROOK: return High.SECOND
 		if u.kind==R.KING or u.kind==R.TURTLE or u.kind==R.SMITH: return REPRISE
 	return -1.
+
+static func pending(u) -> int:
+	if u.hp<=0 or next_strike(u)<0: return 0
+	if u.kind==R.SMITH and u.chill>0: return 1
+	if next_strike(u,1)<0: return 1
+	return 3 if next_strike(u,2)>=0 else 2
 
 static func warning(u) -> float:
 	var hit:=next_strike(u)

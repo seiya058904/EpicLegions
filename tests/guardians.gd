@@ -4,6 +4,21 @@ const STAGES=[3,6,7]
 const BOSSES=[R.TURTLE,R.BULL,R.KING]
 
 func skills():
+	for id in 9:
+		var u=place(arena(),R.TURTLE+id,-1,280)
+		u.state="attack"
+		for awakened in [false,true]:
+			u.charged=awakened
+			var total: int=([2,1,2,1,2,3,2,1,1] if awakened else [1,1,1,1,1,2,1,1,1])[id]
+			for i in range(-1,4):
+				u.pulse=i
+				expect(B.Guardians.pending(u)==(maxi(total-i,0) if i>=0 else 0),"Wrong tell count "+str([id,i,awakened]))
+		u.pulse=0
+		u.state="idle"
+		expect(B.Guardians.pending(u)==0,"Tell survived recovery")
+		u.state="attack"
+		u.hp=0
+		expect(B.Guardians.pending(u)==0,"Tell survived death")
 	for tier in 3:
 		for stage in 8:
 			var count:=0
